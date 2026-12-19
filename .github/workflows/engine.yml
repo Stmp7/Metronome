@@ -1,0 +1,28 @@
+name: Engine
+
+on:
+  push:
+    paths: ["ios/MetronomeEngine/**", ".github/workflows/engine.yml"]
+  pull_request:
+    paths: ["ios/MetronomeEngine/**", ".github/workflows/engine.yml"]
+
+jobs:
+  linux:
+    runs-on: ubuntu-latest
+    container: swift:5.10
+    defaults:
+      run:
+        working-directory: ios/MetronomeEngine
+    steps:
+      - uses: actions/checkout@v4
+      - run: swift test
+
+  macos:
+    runs-on: macos-14
+    defaults:
+      run:
+        working-directory: ios/MetronomeEngine
+    steps:
+      - uses: actions/checkout@v4
+      - run: swift build   # also compiles MetronomeAudio (AVFoundation)
+      - run: swift test

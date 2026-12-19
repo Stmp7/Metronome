@@ -2,4 +2,5 @@
 
 A professional-grade metronome for iOS and Android. Work in progress.
 
-See `docs/PLAN.md` for the roadmap.
+- Roadmap: [docs/PLAN.md](docs/PLAN.md)
+- Timing engine (Swift package): [ios/MetronomeEngine](ios/MetronomeEngine)
