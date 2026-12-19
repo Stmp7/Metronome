@@ -31,25 +31,25 @@ Guardrails for every feature:
 |---|---|---|
 | Beats per bar (time signature) | Basic need across all apps | in code |
 | Clicks per beat (subdivisions) | Eighths, triplets, sixteenths; commonly cited as a practice gap | in code |
-| Accent on beat 1 on/off | Common request; simple | to do |
-| Click sounds (classic, wood block, hi-hat, cowbell...) | Listed in many apps; helps hearing the click in a band | to do |
-| Volume | Basic | to do |
+| Accent on beat 1 on/off | Common request; simple | engine done (per-beat strength: accent / normal / muted) |
+| Click sounds (classic, wood block, hi-hat, cowbell) | Listed in many apps; helps hearing the click in a band | engine done, needs on-device listening |
+| Volume | Basic | engine done |
 
 ## Tier 2: Praised practice tools (More sheet, "Practice" section)
 
 | Feature | Why | Status |
 |---|---|---|
-| Speed trainer: raise tempo by N BPM every N bars | The most praised training tool (Metronome Beats) | to do |
-| Silent bars: click drops out for N bars | Builds internal time; praised | to do |
-| Count-in (1-2 bars) before the click starts | Common for playing along | to do |
-| Haptic and flash beats | Useful when headphones aren't on or the room is loud | to do |
+| Speed trainer: raise or lower tempo by N BPM every N bars, up to a limit | The most praised training tool (Metronome Beats) | engine done and tested |
+| Silent bars: play N bars, silent M bars, repeat | Builds internal time; praised | engine done and tested |
+| Count-in (up to 4 bars) before the click starts | Common for playing along | engine done and tested |
+| Haptic and flash beats | Useful when headphones aren't on or the room is loud | UI (every tick already carries beat info) |
 
 ## Tier 3: Advanced (More sheet, "Advanced" section, collapsed)
 
 | Feature | Notes |
 |---|---|
-| Per-beat accent pattern (accent, normal, mute for each beat) | Praised in Metronome EX |
-| Polyrhythm (3 against 4, etc.) | Pro Metronome's headline feature |
+| Per-beat accent pattern (accent, normal, mute for each beat) | Praised in Metronome EX. Engine done; UI to do |
+| Polyrhythm (3 against 4, etc.) | Pro Metronome's headline feature. Scheduler done and tested; not yet connected to the audio engine |
 | Presets / setlists | Save tempo + signature + settings; switch between songs |
 | Practice log (time practiced, tempo reached) | Optional, local only |
 | Tempo ramp graph | Visual version of speed trainer |
@@ -64,6 +64,10 @@ Guardrails for every feature:
 ## Not doing (to keep it simple and trustworthy)
 
 Ads, accounts, popups, streaks or gamification, upsell screens, tracking.
+
+## Engine status
+
+All Tier 1 and Tier 2 logic, per-beat accents and the polyrhythm scheduler are implemented in `MetronomeCore` and covered by 38 tests that run on Linux. `MetronomeAudio` (sounds, volume, `apply(settings)`) and the app wiring are written but not yet compiled; that needs Xcode.
 
 ## Suggested build order
 

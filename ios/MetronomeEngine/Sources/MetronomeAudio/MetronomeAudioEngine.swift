@@ -22,6 +22,7 @@ public final class MetronomeAudioEngine {
     private var timer: DispatchSourceTimer?
     private var scheduler: BeatScheduler
     private var sounds: ClickSounds
+    private var settings = MetronomeSettings.default
     private let format: AVAudioFormat
 
     private let lookahead = 0.2
@@ -32,15 +33,27 @@ public final class MetronomeAudioEngine {
 
     public init(sampleRate: Double = 48_000) {
         format = AVAudioFormat(standardFormatWithSampleRate: sampleRate, channels: 2)!
-        sounds = ClickSounds(format: format)
+        sounds = ClickSounds(format: format, sound: .classic)
         scheduler = BeatScheduler(sampleRate: sampleRate)
         engine.attach(player)
         engine.connect(player, to: engine.mainMixerNode, format: format)
     }
 
-    public func setTempo(_ tempo: Tempo) { queue.async { self.scheduler.setTempo(tempo) } }
-    public func setSignature(_ s: TimeSignature) { queue.async { self.scheduler.setSignature(s) } }
-    public func setSubdivision(_ s: Subdivision) { queue.async { self.scheduler.setSubdivision(s) } }
+    /// Applies every setting. Safe to call while playing: tempo changes on the
+    /// next click, beat changes on the next beat, practice changes on the next bar.
+    public func apply(_ new: MetronomeSettings) {
+        player.volume = Float(new.volume)
+        queue.async {
+            let soundChanged = new.sound != self.settings.sound
+            self.settings = new
+            if soundChanged { self.sounds = ClickSounds(format: self.format, sound: new.sound) }
+            self.scheduler.setTempo(new.tempo)
+            self.scheduler.setSignature(new.signature)
+            self.scheduler.setSubdivision(new.subdivision)
+            self.scheduler.setAccents(new.effectiveAccents)
+            self.scheduler.setPractice(new.practice)
+        }
+    }
 
     public func start() throws {
         guard !isRunning else { return }
@@ -55,11 +68,14 @@ public final class MetronomeAudioEngine {
         queue.async {
             let now = self.currentSampleTime()
             let startSample = now + Int64(self.format.sampleRate * self.startDelay)
+            let cfg = self.settings
             self.scheduler = BeatScheduler(
                 sampleRate: self.format.sampleRate,
-                tempo: self.scheduler.tempo,
-                signature: self.scheduler.signature,
-                subdivision: self.scheduler.subdivision,
+                tempo: cfg.tempo,
+                signature: cfg.signature,
+                subdivision: cfg.subdivision,
+                accents: cfg.effectiveAccents,
+                practice: cfg.practice,
                 startSample: startSample
             )
             let t = DispatchSource.makeTimerSource(queue: self.queue)
@@ -94,7 +110,9 @@ public final class MetronomeAudioEngine {
         let horizon = now + Int64(format.sampleRate * lookahead)
         for tick in scheduler.ticks(before: horizon) {
             let when = AVAudioTime(sampleTime: tick.samplePosition, atRate: format.sampleRate)
-            player.scheduleBuffer(sounds.buffer(for: tick.kind), at: when, options: [], completionHandler: nil)
+            if tick.audible {
+                player.scheduleBuffer(sounds.buffer(for: tick.kind), at: when, options: [], completionHandler: nil)
+            }
             onTick?(tick, max(0, Double(tick.samplePosition - now) / format.sampleRate))
         }
     }

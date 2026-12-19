@@ -36,9 +36,24 @@ public enum Subdivision: Int, CaseIterable, Codable, Sendable {
 
 /// The role of a click, used to pick its sound.
 public enum ClickKind: Equatable, Sendable {
-    case accent        // beat 1 of the bar
-    case beat          // other beats
+    case accent        // strong beat
+    case beat          // normal beat
     case subdivision   // off-beat clicks
+}
+
+/// How strong a beat is. Muted beats are silent but still light up.
+public enum BeatStrength: String, Codable, CaseIterable, Sendable {
+    case accent, normal, muted
+}
+
+/// Click sounds. The audio layer synthesizes each one.
+public enum ClickSound: String, Codable, CaseIterable, Sendable {
+    case classic, woodBlock, hiHat, cowbell
+}
+
+/// Whether a bar is the count-in or the main exercise.
+public enum Phase: Equatable, Sendable {
+    case countIn, playing
 }
 
 /// One scheduled click.
@@ -52,4 +67,13 @@ public struct Tick: Equatable, Sendable {
     /// Zero-based subdivision within the beat.
     public let subdivisionIndex: Int
     public let kind: ClickKind
+    /// False for muted beats and silent bars: show the beat, play nothing.
+    public let audible: Bool
+    public let phase: Phase
+    /// Bar number: 0 is the first bar after the count-in; count-in bars are negative.
+    public let bar: Int64
+    /// The tempo this tick plays at (changes as the speed trainer climbs).
+    public let bpm: Double
+    /// 0 for the main layer, 1 for the second layer of a polyrhythm.
+    public let layer: Int
 }

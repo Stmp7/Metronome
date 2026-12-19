@@ -58,7 +58,7 @@ struct MainView: View {
                 typedBPM = String(Int(model.settings.bpm))
                 showTypeBPM = true
             } label: {
-                Text("\(Int(model.settings.bpm))")
+                Text("\(Int(model.displayBPM))")
                     .font(.system(size: 96, weight: .bold, design: .rounded))
                     .monospacedDigit()
                     .foregroundStyle(.white)

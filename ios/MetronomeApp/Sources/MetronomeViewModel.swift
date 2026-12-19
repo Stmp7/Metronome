@@ -9,16 +9,18 @@ final class MetronomeViewModel: ObservableObject {
     @Published var settings: MetronomeSettings {
         didSet {
             guard settings != oldValue else { return }
-            engine.setTempo(settings.tempo)
-            engine.setSignature(settings.signature)
-            engine.setSubdivision(settings.subdivision)
+            engine.apply(settings)
             UserDefaults.standard.set(settings.encoded(), forKey: Self.key)
         }
     }
     @Published private(set) var isPlaying = false
     /// Zero-based beat currently sounding, for the beat lights.
     @Published private(set) var activeBeat: Int?
+    /// The tempo currently sounding. Differs from `settings.bpm` while the speed trainer climbs.
+    @Published private(set) var liveBPM: Double?
     @Published var errorMessage: String?
+
+    var displayBPM: Double { (isPlaying ? liveBPM : nil) ?? settings.bpm }
 
     private static let key = "settings.v1"
     private let engine = MetronomeAudioEngine()
@@ -27,14 +29,13 @@ final class MetronomeViewModel: ObservableObject {
     init() {
         let saved = MetronomeSettings.decode(from: UserDefaults.standard.data(forKey: Self.key))
         settings = saved
-        engine.setTempo(saved.tempo)
-        engine.setSignature(saved.signature)
-        engine.setSubdivision(saved.subdivision)
+        engine.apply(saved)
         engine.onTick = { [weak self] tick, delay in
             // The engine schedules ahead; wait until the click is audible.
             DispatchQueue.main.asyncAfter(deadline: .now() + delay) {
                 guard let self, self.isPlaying else { return }
-                if tick.subdivisionIndex == 0 { self.activeBeat = tick.beatInBar }
+                if tick.layer == 0 && tick.subdivisionIndex == 0 { self.activeBeat = tick.beatInBar }
+                self.liveBPM = tick.bpm
             }
         }
     }
@@ -55,6 +56,7 @@ final class MetronomeViewModel: ObservableObject {
         engine.stop()
         isPlaying = false
         activeBeat = nil
+        liveBPM = nil
         UIApplication.shared.isIdleTimerDisabled = false
     }
 
