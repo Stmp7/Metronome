@@ -1,3 +1,5 @@
+import Foundation
+
 /// Renders ticks into a mono sample buffer, the way the real audio engine
 /// places click buffers on the timeline. Pure Swift and deterministic, so tests
 /// can check the audio itself rather than just tick positions.
