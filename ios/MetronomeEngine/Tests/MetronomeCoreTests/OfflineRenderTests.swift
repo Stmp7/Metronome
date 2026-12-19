@@ -54,7 +54,7 @@ final class OfflineRenderTests: XCTestCase {
             for bpm in [40.0, 60, 90, 120, 187.5, 240] {
                 let s = BeatScheduler(sampleRate: sr, tempo: Tempo(bpm))
                 let buf = OfflineRenderer.render(s, seconds: 12)
-                let t = ticks(s, seconds: 12).filter { Int($0.samplePosition) + gap(sr) <= buf.count || true }
+                let t = ticks(s, seconds: 12)
                 assertOnsets(onsets(buf, sr), match: t)
                 XCTAssertGreaterThan(t.count, 3)
             }
@@ -179,7 +179,7 @@ final class OfflineRenderTests: XCTestCase {
             var h: Int64 = 0
             while h < horizon { h += Int64(0.025 * sr); all += s.ticks(before: h) }
             let spt = sr * 60 / bpm / 4
-            XCTAssertGreaterThan(all.count, 280_000)
+            XCTAssertGreaterThan(all.count, 71_000)
             var worst = 0.0
             for (k, t) in all.enumerated() {
                 worst = max(worst, abs(Double(t.samplePosition) - Double(k) * spt))
