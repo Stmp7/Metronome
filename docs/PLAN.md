@@ -10,6 +10,10 @@ A metronome lives or dies on timing accuracy. A UI thread cannot keep time; the 
 - The UI only *displays* beats; it never triggers them.
 - The audio engine sits behind a clean interface so it can be tested alone and ported to Android later.
 
+## 1b. Product principles (from `docs/RESEARCH.md`)
+
+The main job is **pick a tempo, press start**. That gets the hero treatment: giant start button, big BPM, tap tempo nearby. Advanced features (time signature, subdivisions, later speed trainer, silent bars, polyrhythm) exist but live one tap away under "More". No ads, no accounts, settings persist between sessions.
+
 ## 2. Platform strategy
 
 | Phase | Platform | Stack |
@@ -71,8 +75,8 @@ Metronome/
 
 ## 8. Open decisions
 
-- [ ] Target user and differentiator vs. Soundbrenner, Pro Metronome, etc.
-- [ ] Monetization: paid, free + pro unlock, or subscription
+- [x] Target user and differentiator: beginner-friendly, best-of-breed features, one dominant action (see `docs/RESEARCH.md`)
+- [x] Monetization: none at launch (no ads, no accounts). Revisit after traction, without breaking the free core.
 - [ ] Minimum iOS version (suggest iOS 17)
 - [ ] App name and bundle ID
 - [ ] Apple Developer account for TestFlight and release
