@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Metronome main screen</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600&amp;family=Inter:wght@500;600&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+button{font-family:Inter,system-ui,sans-serif;cursor:pointer;border:0;padding:0;-webkit-tap-highlight-color:transparent}
+.step{transition:transform .06s,box-shadow .06s}
+.step:active{transform:translateY(5px);box-shadow:0 0 0 #0d0e10,0 2px 4px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.1)!important}
+.pad:active{transform:translateY(4px);box-shadow:0 0 0 #0d0e10,0 2px 4px rgba(0,0,0,.6)!important}
+button:focus-visible{outline:3px solid #ffb347;outline-offset:3px}
+</style>
+</helmet>
+<div style="width:390px;height:844px;box-sizing:border-box;padding:22px 20px 26px;display:flex;flex-direction:column;justify-content:space-between;position:relative;overflow:hidden;background:radial-gradient(120% 70% at 50% 0%,#2c2f35 0%,#1d1f23 55%,#16171a 100%);font-family:Inter,system-ui,sans-serif">
+  <!-- corner screws -->
+  <div aria-hidden="true" style="position:absolute;left:12px;top:12px;width:10px;height:10px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#d5d8dd,#6d7078);box-shadow:0 1px 1px rgba(0,0,0,.7)"></div>
+  <div aria-hidden="true" style="position:absolute;right:12px;top:12px;width:10px;height:10px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#d5d8dd,#6d7078);box-shadow:0 1px 1px rgba(0,0,0,.7)"></div>
+  <div aria-hidden="true" style="position:absolute;left:12px;bottom:12px;width:10px;height:10px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#d5d8dd,#6d7078);box-shadow:0 1px 1px rgba(0,0,0,.7)"></div>
+  <div aria-hidden="true" style="position:absolute;right:12px;bottom:12px;width:10px;height:10px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#d5d8dd,#6d7078);box-shadow:0 1px 1px rgba(0,0,0,.7)"></div>
+
+  <div style="display:flex;justify-content:center;align-items:center;height:28px;color:#9aa0a8;font-size:12px;font-weight:600;letter-spacing:.32em">METRONOME</div>
+
+  <!-- LCD -->
+  <div style="border-radius:22px;padding:10px;background:linear-gradient(180deg,#0d0e10,#2a2d33);box-shadow:inset 0 2px 4px rgba(0,0,0,.8),0 1px 0 rgba(255,255,255,.08)">
+    <div style="position:relative;border-radius:14px;padding:14px 16px 12px;background:linear-gradient(180deg,#1a1109,#0f0a05);box-shadow:inset 0 0 22px rgba(0,0,0,.9),inset 0 2px 0 rgba(255,255,255,.04)">
+      <div style="display:flex;justify-content:space-between;align-items:center;color:#d9933d;font-size:11px;font-weight:600;letter-spacing:.2em"><span>BPM</span><span>{{signature}}</span></div>
+      <div style="position:relative;height:96px;display:flex;align-items:center;justify-content:center">
+        <div aria-hidden="true" style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-family:'Chakra Petch',monospace;font-weight:600;font-size:92px;color:#1f1409;letter-spacing:.04em">888</div>
+        <div role="status" aria-label="Tempo {{bpm}} beats per minute" style="position:relative;font-family:'Chakra Petch',monospace;font-weight:600;font-size:92px;color:#ffb347;text-shadow:0 0 14px rgba(255,179,71,.55);letter-spacing:.04em;font-variant-numeric:tabular-nums">{{bpm}}</div>
+      </div>
+      <div style="text-align:center;color:#e8a24a;font-size:13px;font-weight:600;letter-spacing:.28em">{{marking}}</div>
+    </div>
+  </div>
+
+  <!-- beat LEDs -->
+  <div style="display:flex;justify-content:center;gap:18px;height:30px;align-items:center" aria-hidden="true">
+    <sc-for list="{{leds}}" as="led" hint-placeholder-count="4">
+      <div style="width:26px;height:26px;border-radius:50%;background:#0d0e10;box-shadow:inset 0 2px 3px rgba(0,0,0,.9),0 1px 0 rgba(255,255,255,.1);display:flex;align-items:center;justify-content:center">
+        <sc-if value="{{led.on}}" hint-placeholder-val="{{ false }}">
+          <div style="width:16px;height:16px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff2d6,#ffa53d 45%,#e06a00);box-shadow:0 0 14px 3px rgba(255,150,40,.75)"></div>
+        </sc-if>
+        <sc-if value="{{led.off}}" hint-placeholder-val="{{ true }}">
+          <div style="width:16px;height:16px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#4a3a2a,#2a2018)"></div>
+        </sc-if>
+      </div>
+    </sc-for>
+  </div>
+
+  <!-- knob stage -->
+  <div style="position:relative;height:262px">
+    <div aria-hidden="true" style="position:absolute;left:50%;top:0;margin-left:-125px;width:250px;height:250px;border-radius:50%;background:repeating-conic-gradient(from -137deg,#a2a8b0 0 2deg,transparent 2deg 9.64deg);-webkit-mask:conic-gradient(from -135deg,#000 0 270deg,transparent 270deg);mask:conic-gradient(from -135deg,#000 0 270deg,transparent 270deg)"></div>
+    <div aria-hidden="true" style="position:absolute;left:50%;top:9px;margin-left:-116px;width:232px;height:232px;border-radius:50%;background:#1e2024"></div>
+    <!-- knob body -->
+    <div style="position:absolute;left:50%;top:21px;margin-left:-104px;width:208px;height:208px;border-radius:50%;box-shadow:0 22px 30px rgba(0,0,0,.65),0 4px 0 #0c0d0f">
+      <div style="position:absolute;inset:0;border-radius:50%;background:conic-gradient(from 20deg,#7b7f87,#d6d9de,#8a8e96,#eceef1,#80848c,#cfd2d7,#7b7f87);transform:rotate({{knobDeg}}deg)"></div>
+      <div style="position:absolute;inset:0;border-radius:50%;background:repeating-conic-gradient(rgba(0,0,0,.28) 0 1.2deg,transparent 1.2deg 6deg);transform:rotate({{knobDeg}}deg)"></div>
+      <div style="position:absolute;inset:14px;border-radius:50%;background:radial-gradient(circle at 32% 24%,#f2f4f7 0%,#b8bcc4 35%,#7e828a 100%);box-shadow:0 3px 8px rgba(0,0,0,.5),inset 0 -3px 6px rgba(0,0,0,.25)"></div>
+      <div style="position:absolute;inset:14px;border-radius:50%;transform:rotate({{knobDeg}}deg)"><div style="position:absolute;left:50%;top:10px;margin-left:-4px;width:8px;height:30px;border-radius:4px;background:linear-gradient(180deg,#ff8a3d,#e0560a);box-shadow:0 0 8px rgba(255,106,26,.6),inset 0 1px 0 rgba(255,255,255,.5)"></div></div>
+      <div style="position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle at 30% 18%,rgba(255,255,255,.35),transparent 42%);pointer-events:none"></div>
+    </div>
+    <button class="step" aria-label="Slower" onClick="{{dec}}" style="position:absolute;left:0;bottom:0;width:62px;height:62px;border-radius:50%;background:radial-gradient(circle at 32% 22%,#50535b,#2b2d32);box-shadow:0 6px 0 #0d0e10,0 12px 14px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.18);display:flex;align-items:center;justify-content:center">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#f1f2f4" stroke-width="3.2" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14"/></svg>
+    </button>
+    <button class="step" aria-label="Faster" onClick="{{inc}}" style="position:absolute;right:0;bottom:0;width:62px;height:62px;border-radius:50%;background:radial-gradient(circle at 32% 22%,#50535b,#2b2d32);box-shadow:0 6px 0 #0d0e10,0 12px 14px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.18);display:flex;align-items:center;justify-content:center">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#f1f2f4" stroke-width="3.2" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14M12 5v14"/></svg>
+    </button>
+  </div>
+
+  <!-- bottom row -->
+  <div style="display:flex;justify-content:space-between;align-items:center;padding:0 0 4px">
+    <button class="pad" onClick="{{tap}}" style="width:84px;height:84px;border-radius:22px;background:linear-gradient(180deg,#34363c,#24262a);box-shadow:0 6px 0 #0d0e10,0 12px 14px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.14);color:#e6e8eb;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px">
+      <span style="font-size:18px;font-weight:600;letter-spacing:.14em">TAP</span><span style="font-size:11px;font-weight:500;color:#9aa0a8;letter-spacing:.1em">TEMPO</span>
+    </button>
+    <button aria-label="{{startLabel}}" onClick="{{toggle}}" style="position:relative;width:166px;height:176px;background:none">
+      <div style="position:absolute;left:0;top:0;width:166px;height:166px;border-radius:50%;background:conic-gradient(from 30deg,#7b7f87,#d6d9de,#8a8e96,#eceef1,#80848c,#cfd2d7,#7b7f87);box-shadow:0 14px 22px rgba(0,0,0,.6),inset 0 0 0 3px rgba(0,0,0,.25)"></div>
+      <div style="position:absolute;left:12px;top:12px;width:142px;height:142px;border-radius:50%;background:#0c0d0f;box-shadow:inset 0 3px 8px rgba(0,0,0,.9)"></div>
+      <div style="position:absolute;left:19px;top:{{capTop}}px;width:128px;height:128px;border-radius:50%;background:radial-gradient(circle at 34% 22%,#ffb98a,#ff6a1a 45%,#b83a00 100%);box-shadow:{{capShadow}};display:flex;align-items:center;justify-content:center">
+        <sc-if value="{{idle}}" hint-placeholder-val="{{ true }}"><svg width="46" height="46" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z" fill="#3a1300"/></svg></sc-if>
+        <sc-if value="{{playing}}" hint-placeholder-val="{{ false }}"><svg width="40" height="40" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2" fill="#3a1300"/></svg></sc-if>
+      </div>
+    </button>
+    <button class="pad" aria-label="More options" style="width:84px;height:84px;border-radius:22px;background:linear-gradient(180deg,#34363c,#24262a);box-shadow:0 6px 0 #0d0e10,0 12px 14px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.14);color:#e6e8eb;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#e6e8eb" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 8h10M18 8h2M4 16h2M10 16h10"/><circle cx="16" cy="8" r="2"/><circle cx="8" cy="16" r="2"/></svg>
+      <span style="font-size:11px;font-weight:500;color:#9aa0a8;letter-spacing:.1em">MORE</span>
+    </button>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { bpm: 100, playing: false, beat: -1, taps: [] };
+    this.timer = null;
+  }
+  componentWillUnmount() { this.stopTimer(); }
+  stopTimer() { if (this.timer) { clearInterval(this.timer); this.timer = null; } }
+  startTimer() {
+    this.stopTimer();
+    this.timer = setInterval(() => this.setState((s) => ({ beat: (s.beat + 1) % 4 })), 60000 / this.state.bpm);
+  }
+  setBpm(v) {
+    const bpm = Math.max(20, Math.min(300, Math.round(v)));
+    this.setState({ bpm }, () => { if (this.state.playing) this.startTimer(); });
+  }
+  marking(b) {
+    if (b < 40) return 'GRAVE'; if (b < 60) return 'LARGO'; if (b < 76) return 'ADAGIO';
+    if (b < 108) return 'ANDANTE'; if (b < 120) return 'MODERATO'; if (b < 156) return 'ALLEGRO';
+    if (b < 176) return 'VIVACE'; if (b < 200) return 'PRESTO'; return 'PRESTISSIMO';
+  }
+  renderVals() {
+    const { bpm, playing, beat } = this.state;
+    const leds = [0, 1, 2, 3].map((i) => ({ on: playing && beat === i, off: !(playing && beat === i) }));
+    return {
+      bpm, marking: this.marking(bpm), signature: '4 / 4', leds, playing, idle: !playing,
+      startLabel: playing ? 'Stop' : 'Start',
+      knobDeg: ((bpm - 20) / 280) * 270 - 135,
+      capTop: playing ? 27 : 19,
+      capShadow: playing
+        ? '0 2px 0 #7a2400,0 4px 8px rgba(0,0,0,.6),inset 0 2px 6px rgba(0,0,0,.35),0 0 26px 4px rgba(255,106,26,.55)'
+        : '0 10px 0 #7a2400,0 18px 20px rgba(0,0,0,.55),inset 0 2px 0 rgba(255,255,255,.45)',
+      inc: () => this.setBpm(this.state.bpm + 1),
+      dec: () => this.setBpm(this.state.bpm - 1),
+      toggle: () => {
+        const playing = !this.state.playing;
+        this.setState({ playing, beat: playing ? 0 : -1 }, () => (playing ? this.startTimer() : this.stopTimer()));
+      },
+      tap: () => {
+        const now = Date.now();
+        let taps = this.state.taps.filter((t) => now - t < 2000).concat(now).slice(-6);
+        this.setState({ taps });
+        if (taps.length >= 2) this.setBpm(60000 / ((taps[taps.length - 1] - taps[0]) / (taps.length - 1)));
+      },
+    };
+  }
+}
+</script>
+</body>
+</html>

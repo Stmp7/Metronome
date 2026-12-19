@@ -1,6 +1,6 @@
 # Feature list
 
-Evidence: store listings, comparison articles and review snippets (see `docs/RESEARCH.md`). I could not reach Reddit or full review threads, so "praised by users" below means praised in reviews and comparisons. Validate in the beta.
+Evidence: store listings, comparison articles and review snippets (see `docs/product/RESEARCH.md`). I could not reach Reddit or full review threads, so "praised by users" below means praised in reviews and comparisons. Validate in the beta.
 
 ## Rule that overrides everything
 
