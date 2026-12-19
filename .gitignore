@@ -4,3 +4,4 @@
 *.xcodeproj/xcuserdata/
 xcuserdata/
 DerivedData/
+ios/MetronomeApp/*.xcodeproj

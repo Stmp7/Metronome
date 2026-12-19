@@ -12,7 +12,9 @@ import MetronomeCore
 /// NOTE: written without access to a Swift toolchain; verify on a Mac and on a
 /// real device before relying on it.
 public final class MetronomeAudioEngine {
-    public var onTick: ((Tick) -> Void)?
+    /// Called on a background queue for every scheduled click, with the seconds
+    /// until it becomes audible. UI should wait that long before reacting.
+    public var onTick: ((Tick, TimeInterval) -> Void)?
 
     private let engine = AVAudioEngine()
     private let player = AVAudioPlayerNode()
@@ -88,11 +90,12 @@ public final class MetronomeAudioEngine {
     }
 
     private func pump() {
-        let horizon = currentSampleTime() + Int64(format.sampleRate * lookahead)
+        let now = currentSampleTime()
+        let horizon = now + Int64(format.sampleRate * lookahead)
         for tick in scheduler.ticks(before: horizon) {
             let when = AVAudioTime(sampleTime: tick.samplePosition, atRate: format.sampleRate)
             player.scheduleBuffer(sounds.buffer(for: tick.kind), at: when, options: [], completionHandler: nil)
-            onTick?(tick)
+            onTick?(tick, max(0, Double(tick.samplePosition - now) / format.sampleRate))
         }
     }
 }

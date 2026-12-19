@@ -25,7 +25,7 @@ public struct TimeSignature: Equatable, Sendable {
 }
 
 /// How many clicks per beat.
-public enum Subdivision: Int, CaseIterable, Sendable {
+public enum Subdivision: Int, CaseIterable, Codable, Sendable {
     case quarter = 1
     case eighth = 2
     case triplet = 3
