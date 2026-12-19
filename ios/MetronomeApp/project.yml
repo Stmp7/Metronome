@@ -11,7 +11,7 @@ targets:
   Metronome:
     type: application
     platform: iOS
-    sources: [Sources]
+    sources: [Sources]   # includes Sources/Assets.xcassets
     dependencies:
       - package: MetronomeEngine
         product: MetronomeCore
@@ -32,3 +32,27 @@ targets:
       base:
         SWIFT_VERSION: "5.0"
         PRODUCT_BUNDLE_IDENTIFIER: com.example.metronome
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
+  MetronomeAppTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources: [Tests]
+    dependencies:
+      - target: Metronome
+    settings:
+      base:
+        SWIFT_VERSION: "5.0"
+        PRODUCT_BUNDLE_IDENTIFIER: com.example.metronome.tests
+        GENERATE_INFOPLIST_FILE: YES
+schemes:
+  Metronome:
+    build:
+      targets:
+        Metronome: all
+    run:
+      config: Debug
+    test:
+      config: Debug
+      targets:
+        - MetronomeAppTests

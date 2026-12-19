@@ -11,7 +11,7 @@ Everything below needs a Mac with Xcode, and most of it an iPhone. The timing en
 | SwiftUI app (screens, knob gesture, light/dark) | Written, **never compiled or run** |
 | Anything on a real device | **Nothing tested yet** |
 
-Expect compile errors on the first build. That is normal; send them to Claude (paste the Xcode error text) and they will be fixed.
+The app has one small unit-test target (`MetronomeAppTests`, knob angle-to-tempo math): run it with Cmd+U after the first successful build. Expect compile errors on the first build. That is normal; send them to Claude (paste the Xcode error text) and they will be fixed.
 
 Use the results template at the bottom. Mark each item PASS, FAIL or N/A and write a short note for every FAIL.
 
