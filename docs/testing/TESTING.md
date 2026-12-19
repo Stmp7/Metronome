@@ -138,6 +138,22 @@ Default state of everything here must be **off** so beginners are never affected
 | P12 | VoiceOver on the chip and list rows | Chip reads "Preset: name. Opens your presets." Rows read name and summary; "..." says which preset it acts on. |
 | P13 | A beginner with no presets, task: "start at 80 BPM" | Never needs or sees presets. (The core flow must be unaffected.) |
 
+### Motion and haptics (judge by feel)
+
+| ID | Check | Expected |
+|---|---|---|
+| A1 | Launch the app | Dot ring starts unlit and sweeps up to the current tempo in under half a second. Happens once per launch, not when reopening More or presets. |
+| A2 | Change tempo with -/+, typing, tap tempo | The BPM digits roll instead of snapping. No flicker; digits never blur or jump width. |
+| A3 | Load a preset with a very different tempo | Knob glides to the new position with a tiny settle; dots sweep. No big overshoot. |
+| A4 | Drag the knob quickly | Follows the finger exactly. No lag, no springiness, no dropped frames. |
+| A5 | Start playing | Orange centre swells and glows slightly on every beat, a bit more on the accent beat, in time with the click. At 300 BPM it stays clean (no sticking in the large state). |
+| A6 | Start / Stop | Firm tap haptic on Start, softer on Stop. |
+| A7 | More > "Feel the beat" on | A tap on every audible beat, stronger on accents. Muted beats and silent bars give no tap. Off by default. Check it with the phone in a pocket. |
+| A8 | Beat haptic and audio together for 5 minutes at 120 BPM | Haptic and click feel simultaneous; clicks stay perfectly even (the haptics must not disturb timing). Report any stutter. |
+| A9 | Settings > Accessibility > Motion > Reduce Motion on | Sweep, roll, settle and pulse are all gone; the app still works and looks right. |
+| A10 | Battery: play 30 minutes with haptics on vs off | Note the difference. |
+| A11 | If any animation misbehaves | In `ios/MetronomeApp/Sources/Motion.swift` set `animationsEnabled = false` and rebuild. Tell Claude which one it was. |
+
 ---
 
 ## 5. Look, light and dark, accessibility

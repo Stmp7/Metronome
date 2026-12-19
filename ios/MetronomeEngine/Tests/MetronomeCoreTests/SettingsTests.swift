@@ -82,4 +82,12 @@ final class SettingsTests: XCTestCase {
         var sched = BeatScheduler(sampleRate: 48_000, practice: s.practice)
         XCTAssertNoThrow(_ = sched.ticks(before: 48_000 * 10))
     }
+
+    func testBeatHapticsDefaultsOffAndPersists() {
+        XCTAssertFalse(MetronomeSettings.default.beatHaptics)
+        XCTAssertFalse(MetronomeSettings.decode(from: Data(#"{"bpm":90}"#.utf8)).beatHaptics)
+        var s = MetronomeSettings(bpm: 90)
+        s.beatHaptics = true
+        XCTAssertTrue(MetronomeSettings.decode(from: s.encoded()).beatHaptics)
+    }
 }

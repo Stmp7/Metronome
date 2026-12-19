@@ -14,6 +14,8 @@ public struct MetronomeSettings: Codable, Equatable, Sendable {
     public private(set) var volume: Double
     /// When set, plays this polyrhythm instead of the normal beat pattern.
     public var polyrhythm: PolyrhythmSettings?
+    /// A tap on every audible beat, for phones in a pocket or on a stand.
+    public var beatHaptics: Bool
 
     public static let `default` = MetronomeSettings()
 
@@ -26,7 +28,8 @@ public struct MetronomeSettings: Codable, Equatable, Sendable {
         practice: PracticeSettings = .off,
         sound: ClickSound = .classic,
         volume: Double = 0.8,
-        polyrhythm: PolyrhythmSettings? = nil
+        polyrhythm: PolyrhythmSettings? = nil,
+        beatHaptics: Bool = false
     ) {
         let beats = min(max(beatsPerBar, 1), 32)
         self.bpm = Tempo(bpm).bpm
@@ -38,6 +41,7 @@ public struct MetronomeSettings: Codable, Equatable, Sendable {
         self.sound = sound
         self.volume = volume.isFinite ? min(max(volume, 0), 1) : 0.8
         self.polyrhythm = polyrhythm
+        self.beatHaptics = beatHaptics
     }
 
     // Older saves lack the newer keys, so every key is optional when loading.
@@ -52,7 +56,8 @@ public struct MetronomeSettings: Codable, Equatable, Sendable {
             practice: try c.decodeIfPresent(PracticeSettings.self, forKey: .practice) ?? .off,
             sound: try c.decodeIfPresent(ClickSound.self, forKey: .sound) ?? .classic,
             volume: try c.decodeIfPresent(Double.self, forKey: .volume) ?? 0.8,
-            polyrhythm: try c.decodeIfPresent(PolyrhythmSettings.self, forKey: .polyrhythm)
+            polyrhythm: try c.decodeIfPresent(PolyrhythmSettings.self, forKey: .polyrhythm),
+            beatHaptics: try c.decodeIfPresent(Bool.self, forKey: .beatHaptics) ?? false
         )
     }
 

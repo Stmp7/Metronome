@@ -42,7 +42,7 @@ Guardrails for every feature:
 | Speed trainer: raise or lower tempo by N BPM every N bars, up to a limit | The most praised training tool (Metronome Beats) | engine done and tested |
 | Silent bars: play N bars, silent M bars, repeat | Builds internal time; praised | engine done and tested |
 | Count-in (up to 4 bars) before the click starts | Common for playing along | engine done and tested |
-| Haptic and flash beats | Useful when headphones aren't on or the room is loud | UI (every tick already carries beat info) |
+| Haptic and flash beats | Useful when headphones aren't on or the room is loud | Haptic done (More > Feel the beat); the beat dots and cap pulse already flash visually |
 
 ## Tier 3: Advanced (More sheet, "Advanced" section, collapsed)
 
@@ -68,7 +68,7 @@ Ads, accounts, popups, streaks or gamification, upsell screens, tracking.
 
 ## Engine status
 
-All Tier 1 and Tier 2 logic, per-beat accents and polyrhythm (including live switching between normal and polyrhythm mode) are implemented in `MetronomeCore` and covered by 86 tests that run on Linux. `MetronomeAudio` (sounds, volume, `apply(settings)`) and the app wiring are written but not yet compiled; that needs Xcode.
+All Tier 1 and Tier 2 logic, per-beat accents and polyrhythm (including live switching between normal and polyrhythm mode) are implemented in `MetronomeCore` and covered by 87 tests that run on Linux. `MetronomeAudio` (sounds, volume, `apply(settings)`) and the app wiring are written but not yet compiled; that needs Xcode.
 
 ## Suggested build order
 

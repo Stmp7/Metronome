@@ -10,6 +10,21 @@ Source files for every prototype screen are in [`prototypes/`](prototypes/) (`*.
 - Round 2 main screens: `MainDark.dc.html`, `MainLight.dc.html`
 - Layout: header (More, wordmark, time signature), beat dots, thin BPM number with -/+ buttons, large knob with the Start/Stop button as its centre, TAP TEMPO pill.
 
+## Motion and haptics
+
+Small and steady. Every animation is under 0.25 s, moves only position, size or brightness, never runs while idle, never touches the audio thread, and switches off with Reduce Motion (and with one flag, `AppFlags.animationsEnabled`).
+
+| Where | Effect |
+|---|---|
+| Launch | Dot ring sweeps up from zero to the current tempo, once |
+| BPM number | Digits roll when the value changes |
+| Knob (non-touch tempo changes) | Short spring settle; dots sweep |
+| Start button (playing) | Swells and glows on each beat, a little more on the accent |
+| Start / Stop | Medium haptic on start, light on stop |
+| "Feel the beat" (off by default) | Haptic tap on every audible beat |
+
+No UI sound effects: they would compete with the click.
+
 ## Presets (approved approach)
 
 Presets add nothing to the main screen until the first one is saved. Saving lives at the top of More ("Save current settings as preset", name pre-filled). Once a preset exists, the quiet METRONOME wordmark in the top bar becomes a small chip with the active preset's name; tapping it opens a short list where one tap loads a preset. Each row has a "..." menu (Rename, Update with current settings, Delete). Prototypes: `PresetsDark.dc.html`, `PresetsLight.dc.html`.

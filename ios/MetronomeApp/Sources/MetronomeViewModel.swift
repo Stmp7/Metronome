@@ -19,6 +19,9 @@ final class MetronomeViewModel: ObservableObject {
     /// The tempo currently sounding. Differs from `settings.bpm` while the speed trainer climbs.
     @Published private(set) var liveBPM: Double?
     @Published var errorMessage: String?
+    /// Increments on every beat of the main layer, so views can pulse in time.
+    @Published private(set) var beatPulse = 0
+    @Published private(set) var pulseIsAccent = false
     @Published private(set) var presets: PresetLibrary
     @Published private(set) var activePresetID: UUID?
 
@@ -29,6 +32,9 @@ final class MetronomeViewModel: ObservableObject {
     private static let activePresetKey = "presets.active.v1"
     private let engine = MetronomeAudioEngine()
     private var tapTempo = TapTempo()
+    private let startHaptic = UIImpactFeedbackGenerator(style: .medium)
+    private let stopHaptic = UIImpactFeedbackGenerator(style: .light)
+    private let beatHaptic = UIImpactFeedbackGenerator(style: .rigid)
 
     init() {
         let saved = MetronomeSettings.decode(from: UserDefaults.standard.data(forKey: Self.key))
@@ -38,12 +44,23 @@ final class MetronomeViewModel: ObservableObject {
         activePresetID = UserDefaults.standard.string(forKey: Self.activePresetKey)
             .flatMap(UUID.init(uuidString:))
             .flatMap { library.preset(withID: $0) }?.id
+        startHaptic.prepare()
+        stopHaptic.prepare()
         engine.apply(saved)
         engine.onTick = { [weak self] tick, delay in
             // The engine schedules ahead; wait until the click is audible.
             DispatchQueue.main.asyncAfter(deadline: .now() + delay) {
                 guard let self, self.isPlaying else { return }
-                if tick.layer == 0 && tick.subdivisionIndex == 0 { self.activeBeat = tick.beatInBar }
+                if tick.layer == 0 && tick.subdivisionIndex == 0 {
+                    self.activeBeat = tick.beatInBar
+                    self.pulseIsAccent = tick.kind == .accent
+                    self.beatPulse &+= 1
+                    // "Feel the beat": a tap on every audible beat, stronger on the accent.
+                    if self.settings.beatHaptics && tick.audible {
+                        self.beatHaptic.impactOccurred(intensity: tick.kind == .accent ? 1.0 : 0.6)
+                        self.beatHaptic.prepare()
+                    }
+                }
                 self.liveBPM = tick.bpm
             }
         }
@@ -55,6 +72,7 @@ final class MetronomeViewModel: ObservableObject {
         do {
             try engine.start()
             isPlaying = true
+            startHaptic.impactOccurred()
             UIApplication.shared.isIdleTimerDisabled = true   // keep the screen on while playing
         } catch {
             errorMessage = "Couldn't start audio. Check that nothing else is using the speaker."
@@ -64,6 +82,7 @@ final class MetronomeViewModel: ObservableObject {
     func stop() {
         engine.stop()
         isPlaying = false
+        stopHaptic.impactOccurred()
         activeBeat = nil
         liveBPM = nil
         UIApplication.shared.isIdleTimerDisabled = false
@@ -84,6 +103,7 @@ final class MetronomeViewModel: ObservableObject {
     func setSubdivision(_ s: Subdivision) { settings.subdivision = s }
     func setSound(_ s: ClickSound) { settings.sound = s }
     func setVolume(_ v: Double) { settings.setVolume(v) }
+    func setBeatHaptics(_ on: Bool) { settings.beatHaptics = on }
 
     /// accent -> normal -> muted -> accent
     func cycleStrength(beat: Int) {

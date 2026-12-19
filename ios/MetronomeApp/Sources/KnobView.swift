@@ -11,6 +11,8 @@ struct KnobView: View {
     let onBPMChange: (Double) -> Void  // user turned the ring
     let onNudge: (Double) -> Void      // accessibility increment/decrement
     let onToggle: () -> Void
+    let pulse: Int                     // increments on every beat while playing
+    let pulseIsAccent: Bool
 
     static let size = CGSize(width: 350, height: 318)
     private let center = CGPoint(x: 175, y: 159)
@@ -23,9 +25,21 @@ struct KnobView: View {
     @State private var dragActive = false
     @State private var lastAngle: Double?
     @State private var lastHapticBucket = 0
+    @State private var pulseOn = false
+    @State private var introDone = false
     private let haptics = UISelectionFeedbackGenerator()
 
     private var knobAngle: Double { KnobMath.angle(forBPM: bpm) }
+
+    /// What is drawn. At launch the knob starts at the bottom of the scale and sweeps up to the
+    /// real tempo once, which is the "power-on" moment.
+    private var shownAngle: Double { introDone ? knobAngle : -135 }
+
+    /// Settles with a tiny spring when the tempo changes without a finger on the knob
+    /// (tap tempo, presets, the speed trainer). Follows the finger exactly while dragging.
+    private var settle: Animation? {
+        dragActive ? nil : motion(.spring(response: 0.28, dampingFraction: 0.82), reduceMotion: reduceMotion)
+    }
 
     var body: some View {
         ZStack {
@@ -33,6 +47,13 @@ struct KnobView: View {
             cap
         }
         .frame(width: Self.size.width, height: Self.size.height)
+        .onAppear {
+            if reduceMotion || !AppFlags.animationsEnabled {
+                introDone = true
+            } else {
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.25) { introDone = true }
+            }
+        }
     }
 
     // MARK: Ring (scale, body, pointer, well)
@@ -63,13 +84,16 @@ struct KnobView: View {
         ZStack {
             ForEach(0..<dotCount, id: \.self) { i in
                 let a = KnobMath.dotAngle(index: i, count: dotCount)
-                let lit = a <= knobAngle + 0.5
+                let lit = a <= shownAngle + 0.5
                 let rad = a * .pi / 180
                 Circle()
                     .fill(lit ? AppTheme.accent : theme.dimDot)
                     .frame(width: lit ? 6 : 4, height: lit ? 6 : 4)
                     .shadow(color: lit ? AppTheme.accent.opacity(0.7) : .clear, radius: lit ? 3 : 0)
                     .offset(x: dotRadius * CGFloat(sin(rad)), y: -dotRadius * CGFloat(cos(rad)))
+                    // A quick left-to-right sweep when several dots change at once.
+                    .animation(dragActive ? nil : motion(.easeOut(duration: 0.15).delay(Double(i) * 0.003), reduceMotion: reduceMotion),
+                               value: lit)
             }
         }
     }
@@ -95,8 +119,8 @@ struct KnobView: View {
                 .padding(.top, 12)
         }
         .frame(width: bodyDiameter, height: bodyDiameter)
-        .rotationEffect(.degrees(knobAngle))
-        .animation(reduceMotion || dragActive ? nil : .easeOut(duration: 0.12), value: knobAngle)
+        .rotationEffect(.degrees(shownAngle))
+        .animation(settle, value: shownAngle)
         .allowsHitTesting(false)
     }
 
@@ -123,10 +147,16 @@ struct KnobView: View {
                                radius: 5, x: 0, y: -6)))
             .frame(width: capDiameter, height: capDiameter)
             .overlay(capGlyph)
-            .shadow(color: glow, radius: isPlaying ? 17 : 13, x: 0, y: isPlaying ? 0 : 14)
+            .shadow(color: glow, radius: (isPlaying ? 17 : 13) + (pulseOn ? 9 : 0), x: 0, y: isPlaying ? 0 : 14)
             .shadow(color: theme.capContact.color, radius: theme.capContact.radius, x: 0, y: isPlaying ? 2 : theme.capContact.y)
-            .scaleEffect(isPlaying ? 0.96 : 1)
-            .animation(reduceMotion ? nil : .easeOut(duration: 0.1), value: isPlaying)
+            .scaleEffect((isPlaying ? 0.96 : 1) + (pulseOn ? (pulseIsAccent ? 0.04 : 0.02) : 0))
+            .animation(motion(.easeOut(duration: 0.1), reduceMotion: reduceMotion), value: isPlaying)
+            .animation(motion(.easeOut(duration: 0.08), reduceMotion: reduceMotion), value: pulseOn)
+            .onChange(of: pulse) { _, _ in
+                guard isPlaying else { return }
+                pulseOn = true
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.07) { pulseOn = false }
+            }
             .contentShape(Circle())
             .onTapGesture { onToggle() }
             .accessibilityElement(children: .ignore)

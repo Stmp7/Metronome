@@ -134,6 +134,10 @@ struct MoreView: View {
                         Image(systemName: "speaker.wave.3.fill").foregroundStyle(theme.label)
                     }
                 }
+                Divider2()
+                ToggleRow(title: "Feel the beat",
+                          subtitle: "A tap on every beat. Handy with the phone in a pocket or on a stand",
+                          isOn: Binding(get: { model.settings.beatHaptics }, set: { model.setBeatHaptics($0) }))
             }
         }
     }

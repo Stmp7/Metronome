@@ -28,7 +28,9 @@ struct MainView: View {
                     isPlaying: model.isPlaying,
                     onBPMChange: { model.setBPM($0) },
                     onNudge: { model.nudge($0) },
-                    onToggle: { model.toggle() })
+                    onToggle: { model.toggle() },
+                    pulse: model.beatPulse,
+                    pulseIsAccent: model.pulseIsAccent)
                     .scaleEffect(scale)
                     .frame(width: KnobView.size.width * scale, height: KnobView.size.height * scale)
                 Spacer(minLength: 8)
@@ -120,6 +122,8 @@ struct MainView: View {
                         .lineLimit(1)
                         .minimumScaleFactor(0.5)
                         .foregroundStyle(theme.text)
+                        .contentTransition(.numericText())
+                        .animation(motion(.easeOut(duration: 0.18), reduceMotion: reduceMotion), value: Int(model.displayBPM))
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel("Tempo \(Int(model.displayBPM)) beats per minute")
