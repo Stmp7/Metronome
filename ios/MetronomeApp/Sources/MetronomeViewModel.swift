@@ -19,16 +19,25 @@ final class MetronomeViewModel: ObservableObject {
     /// The tempo currently sounding. Differs from `settings.bpm` while the speed trainer climbs.
     @Published private(set) var liveBPM: Double?
     @Published var errorMessage: String?
+    @Published private(set) var presets: PresetLibrary
+    @Published private(set) var activePresetID: UUID?
 
     var displayBPM: Double { (isPlaying ? liveBPM : nil) ?? settings.bpm }
 
     private static let key = "settings.v1"
+    private static let presetsKey = "presets.v1"
+    private static let activePresetKey = "presets.active.v1"
     private let engine = MetronomeAudioEngine()
     private var tapTempo = TapTempo()
 
     init() {
         let saved = MetronomeSettings.decode(from: UserDefaults.standard.data(forKey: Self.key))
         settings = saved
+        let library = PresetLibrary.decode(from: UserDefaults.standard.data(forKey: Self.presetsKey))
+        presets = library
+        activePresetID = UserDefaults.standard.string(forKey: Self.activePresetKey)
+            .flatMap(UUID.init(uuidString:))
+            .flatMap { library.preset(withID: $0) }?.id
         engine.apply(saved)
         engine.onTick = { [weak self] tick, delay in
             // The engine schedules ahead; wait until the click is audible.
@@ -118,6 +127,65 @@ final class MetronomeViewModel: ObservableObject {
     func updateSilentBars(play: Int? = nil, silent: Int? = nil) {
         guard let s = settings.practice.silentBars else { return }
         settings.practice.silentBars = SilentBars(playBars: play ?? s.playBars, silentBars: silent ?? s.silentBars)
+    }
+
+    // MARK: Presets
+
+    var activePreset: Preset? { activePresetID.flatMap { presets.preset(withID: $0) } }
+
+    /// True when a preset is loaded but the settings have since been changed.
+    var activePresetIsModified: Bool {
+        guard let p = activePreset else { return false }
+        return !settings.hasSameSettingsIgnoringVolume(as: p.settings)
+    }
+
+    /// Saves the current settings as a new preset and makes it the active one.
+    /// A blank name gets a suggested one. Returns false when the limit is reached.
+    @discardableResult
+    func savePreset(name: String?) -> Bool {
+        var library = presets
+        guard let preset = library.add(name: name, settings: settings) else { return false }
+        presets = library
+        activePresetID = preset.id
+        persistPresets()
+        return true
+    }
+
+    /// Loads a preset. Everything changes except volume. Takes effect like any other change
+    /// (tempo on the next click, beat settings on the next beat, practice on the next bar).
+    func loadPreset(_ preset: Preset) {
+        settings = settings.replacingAllButVolume(with: preset.settings)
+        activePresetID = preset.id
+        persistPresets()
+    }
+
+    func renamePreset(_ id: UUID, to name: String) {
+        var library = presets
+        guard library.rename(id, to: name) else { return }
+        presets = library
+        persistPresets()
+    }
+
+    /// Overwrites a preset with the current settings.
+    func updatePreset(_ id: UUID) {
+        var library = presets
+        guard library.update(id, with: settings) else { return }
+        presets = library
+        persistPresets()
+    }
+
+    func deletePreset(_ id: UUID) {
+        var library = presets
+        guard library.delete(id) else { return }
+        presets = library
+        if activePresetID == id { activePresetID = nil }
+        persistPresets()
+    }
+
+    private func persistPresets() {
+        let defaults = UserDefaults.standard
+        defaults.set(presets.encoded(), forKey: Self.presetsKey)
+        defaults.set(activePresetID?.uuidString, forKey: Self.activePresetKey)
     }
 
     // MARK: Polyrhythm

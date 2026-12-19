@@ -7,6 +7,7 @@ struct MainView: View {
     @Environment(\.theme) private var theme
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var showMore = false
+    @State private var showPresets = false
     @State private var showTypeBPM = false
     @State private var typedBPM = ""
 
@@ -40,6 +41,9 @@ struct MainView: View {
         }
         .background(AppBackground())
         .foregroundStyle(theme.text)
+        .sheet(isPresented: $showPresets) {
+            PresetPickerView().environmentObject(model).themed()
+        }
         .sheet(isPresented: $showMore) {
             MoreView().environmentObject(model).themed()
         }
@@ -72,10 +76,15 @@ struct MainView: View {
             .accessibilityLabel("More options")
 
             Spacer()
-            Text("METRONOME")
-                .capsLabel(size: 11, tracking: 3.7)
-                .foregroundStyle(theme.label)
-                .accessibilityAddTraits(.isHeader)
+            if model.presets.presets.isEmpty {
+                Text("METRONOME")
+                    .capsLabel(size: 11, tracking: 3.7)
+                    .foregroundStyle(theme.label)
+                    .accessibilityAddTraits(.isHeader)
+            } else {
+                PresetChip { showPresets = true }
+                    .frame(maxWidth: 170)
+            }
             Spacer()
 
             Button { showMore = true } label: {

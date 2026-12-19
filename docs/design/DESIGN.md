@@ -10,6 +10,10 @@ Source files for every prototype screen are in [`prototypes/`](prototypes/) (`*.
 - Round 2 main screens: `MainDark.dc.html`, `MainLight.dc.html`
 - Layout: header (More, wordmark, time signature), beat dots, thin BPM number with -/+ buttons, large knob with the Start/Stop button as its centre, TAP TEMPO pill.
 
+## Presets (approved approach)
+
+Presets add nothing to the main screen until the first one is saved. Saving lives at the top of More ("Save current settings as preset", name pre-filled). Once a preset exists, the quiet METRONOME wordmark in the top bar becomes a small chip with the active preset's name; tapping it opens a short list where one tap loads a preset. Each row has a "..." menu (Rename, Update with current settings, Delete). Prototypes: `PresetsDark.dc.html`, `PresetsLight.dc.html`.
+
 ## Superseded
 
 Round 1 (shiny chrome hardware, amber LCD): `Main.dc.html`, `More.dc.html`, `Components.dc.html`. Kept for comparison only.

@@ -1,0 +1,246 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Presets, dark matte</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@200;300;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+button{font-family:Manrope,system-ui,sans-serif;cursor:pointer;border:0;padding:0;-webkit-tap-highlight-color:transparent}
+.soft{transition:transform .08s,box-shadow .08s}
+.soft:active{transform:scale(.95)}
+.pbtn{font-family:Manrope,system-ui,sans-serif}
+input{font-family:Manrope,system-ui,sans-serif}
+input:focus-visible{outline:3px solid #ff6a1a;outline-offset:2px}
+@media (prefers-reduced-motion:reduce){.soft,.soft:active{transition:none;transform:none}}
+button:focus-visible{outline:3px solid #ff6a1a;outline-offset:3px}
+</style>
+</helmet>
+<div style="width:390px;height:844px;box-sizing:border-box;padding:20px 20px 30px;display:flex;flex-direction:column;justify-content:space-between;position:relative;overflow:hidden;background:radial-gradient(130% 60% at 50% 0%,#27282c 0%,#17181a 55%,#101113 100%);font-family:Manrope,system-ui,sans-serif;color:#f2f3f5">
+
+  <div style="display:flex;justify-content:space-between;align-items:center;height:48px">
+    <button class="soft" aria-label="More options" style="width:44px;height:44px;border-radius:50%;background:linear-gradient(145deg,#2b2c30,#1c1d20);box-shadow:6px 8px 16px rgba(0,0,0,.55),-3px -3px 8px rgba(255,255,255,.04),inset 0 1px 0 rgba(255,255,255,.08);display:flex;align-items:center;justify-content:center">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#e9eaec" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 8h10M18 8h2M4 16h2M10 16h10"/><circle cx="16" cy="8" r="2"/><circle cx="8" cy="16" r="2"/></svg>
+    </button>
+    <sc-if value="{{noPresets}}" hint-placeholder-val="{{ false }}">    <div style="font-size:11px;font-weight:700;letter-spacing:.34em;color:#9a9ea6">METRONOME</div>
+</sc-if>
+    <sc-if value="{{hasPresets}}" hint-placeholder-val="{{ true }}"><button class="soft pbtn" onClick="{{openSheet}}" aria-haspopup="dialog" aria-expanded="{{sheetOpen}}" aria-label="Presets, current: {{chipName}}" style="height:44px;max-width:178px;padding:0 14px;border-radius:22px;background:#1c1d20;border:1px solid rgba(255,255,255,.12);color:#d5d8de;font-size:12px;font-weight:600;display:flex;align-items:center;gap:6px"><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{chipName}}</span><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button></sc-if>
+    <button class="soft" aria-label="Time signature {{tsLabel}}" style="min-width:44px;height:44px;padding:0 12px;border-radius:22px;background:linear-gradient(145deg,#2b2c30,#1c1d20);box-shadow:6px 8px 16px rgba(0,0,0,.55),-3px -3px 8px rgba(255,255,255,.04),inset 0 1px 0 rgba(255,255,255,.08);font-size:14px;font-weight:600;color:#f2f3f5">{{ts}}</button>
+  </div>
+
+  <div style="display:flex;justify-content:center;gap:16px;height:20px;align-items:center" aria-hidden="true">
+    <sc-for list="{{leds}}" as="led" hint-placeholder-count="4">
+      <div style="width:14px;height:14px;display:flex;align-items:center;justify-content:center">
+        <sc-if value="{{led.on}}" hint-placeholder-val="{{ false }}"><div style="width:12px;height:12px;border-radius:50%;background:#ff6a1a;box-shadow:0 0 12px 3px rgba(255,106,26,.55)"></div></sc-if>
+        <sc-if value="{{led.off}}" hint-placeholder-val="{{ true }}"><div style="width:8px;height:8px;border-radius:50%;background:#4a4c52"></div></sc-if>
+      </div>
+    </sc-for>
+  </div>
+
+  <div style="display:flex;align-items:center;justify-content:space-between">
+    <button class="soft" aria-label="Slower" onClick="{{dec}}" style="width:52px;height:52px;border-radius:50%;background:linear-gradient(145deg,#2b2c30,#1c1d20);box-shadow:6px 8px 16px rgba(0,0,0,.55),-3px -3px 8px rgba(255,255,255,.04),inset 0 1px 0 rgba(255,255,255,.08);display:flex;align-items:center;justify-content:center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#e9eaec" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14"/></svg></button>
+    <div style="text-align:center">
+      <div role="status" aria-label="Tempo {{bpm}} beats per minute" style="font-size:112px;line-height:112px;font-weight:300;letter-spacing:-.03em;font-variant-numeric:tabular-nums">{{bpm}}</div>
+      <div style="margin-top:6px;font-size:11px;font-weight:700;letter-spacing:.3em;color:#9a9ea6">BPM · {{marking}}</div>
+    </div>
+    <button class="soft" aria-label="Faster" onClick="{{inc}}" style="width:52px;height:52px;border-radius:50%;background:linear-gradient(145deg,#2b2c30,#1c1d20);box-shadow:6px 8px 16px rgba(0,0,0,.55),-3px -3px 8px rgba(255,255,255,.04),inset 0 1px 0 rgba(255,255,255,.08);display:flex;align-items:center;justify-content:center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#e9eaec" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14M12 5v14"/></svg></button>
+  </div>
+
+  <!-- knob -->
+  <div style="position:relative;width:350px;height:318px;margin:0 auto">
+    <div aria-hidden="true" style="position:absolute;left:50%;top:159px">
+      <sc-for list="{{dots}}" as="d" hint-placeholder-count="31">
+        <div>
+          <sc-if value="{{d.lit}}" hint-placeholder-val="{{ false }}"><div style="position:absolute;left:-3px;top:-3px;width:6px;height:6px;border-radius:50%;background:#ff6a1a;box-shadow:0 0 6px rgba(255,106,26,.7);transform:rotate({{d.a}}deg) translateY(-148px)"></div></sc-if>
+          <sc-if value="{{d.dim}}" hint-placeholder-val="{{ true }}"><div style="position:absolute;left:-2px;top:-2px;width:4px;height:4px;border-radius:50%;background:#4a4c52;transform:rotate({{d.a}}deg) translateY(-148px)"></div></sc-if>
+        </div>
+      </sc-for>
+    </div>
+    <div style="position:absolute;left:50%;top:159px;margin:-122px 0 0 -122px;width:244px;height:244px;border-radius:50%;background:radial-gradient(circle at 50% 18%,#3a3c41 0%,#25262a 45%,#18191b 100%);box-shadow:0 34px 50px rgba(0,0,0,.7),0 10px 18px rgba(0,0,0,.55),inset 0 2px 1px rgba(255,255,255,.14),inset 0 -3px 8px rgba(0,0,0,.6)"></div>
+    <div style="position:absolute;left:50%;top:159px;margin:-122px 0 0 -122px;width:244px;height:244px;border-radius:50%;transform:rotate({{knobDeg}}deg)"><div style="position:absolute;left:50%;top:12px;margin-left:-3px;width:6px;height:22px;border-radius:3px;background:#ff6a1a;box-shadow:0 0 8px rgba(255,106,26,.6)"></div></div>
+    <div style="position:absolute;left:50%;top:159px;margin:-84px 0 0 -84px;width:168px;height:168px;border-radius:50%;background:radial-gradient(circle at 50% 80%,#2a2b2f,#141517);box-shadow:inset 0 6px 14px rgba(0,0,0,.8),0 1px 0 rgba(255,255,255,.08)"></div>
+    <button aria-label="{{startLabel}}" onClick="{{toggle}}" style="position:absolute;left:50%;top:159px;margin:-64px 0 0 -64px;width:128px;height:128px;border-radius:50%;background:radial-gradient(circle at 40% 24%,#ff9d63,#ff6a1a 55%,#e4560b);box-shadow:{{capShadow}};transform:scale({{capScale}});transition:transform .1s,box-shadow .1s;display:flex;align-items:center;justify-content:center">
+      <sc-if value="{{idle}}" hint-placeholder-val="{{ true }}"><svg width="44" height="44" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 5.5v13l10.5-6.5z" fill="#fff"/></svg></sc-if>
+      <sc-if value="{{playing}}" hint-placeholder-val="{{ false }}"><svg width="38" height="38" viewBox="0 0 24 24" aria-hidden="true"><rect x="6.5" y="6.5" width="11" height="11" rx="2.5" fill="#fff"/></svg></sc-if>
+    </button>
+  </div>
+
+  <div style="display:flex;justify-content:center">
+    <button class="soft" onClick="{{tap}}" style="height:52px;padding:0 34px;border-radius:26px;background:linear-gradient(145deg,#2b2c30,#1c1d20);box-shadow:6px 8px 16px rgba(0,0,0,.55),-3px -3px 8px rgba(255,255,255,.04),inset 0 1px 0 rgba(255,255,255,.08);color:#f2f3f5;font-size:12px;font-weight:700;letter-spacing:.28em">TAP TEMPO</button>
+  </div>
+
+  <sc-if value="{{sheetOpen}}" hint-placeholder-val="{{ true }}">
+  <button aria-label="Close presets" onClick="{{closeSheet}}" style="position:absolute;left:0;top:0;width:390px;height:844px;background:rgba(0,0,0,.55);border-radius:0"></button>
+  <div role="dialog" aria-label="Presets" style="position:absolute;left:0;right:0;bottom:0;box-sizing:border-box;max-height:620px;display:flex;flex-direction:column;border-radius:28px 28px 0 0;background:#1c1d20;box-shadow:0 -18px 40px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.08);padding:10px 20px 28px;color:#f2f3f5">
+    <div aria-hidden="true" style="width:40px;height:4px;border-radius:2px;background:#4a4c52;margin:0 auto 6px"></div>
+    <div style="display:flex;align-items:center;justify-content:space-between;height:52px">
+      <div style="font-size:11px;font-weight:700;letter-spacing:.3em;color:#a3a7af">PRESETS</div>
+      <button class="soft pbtn" onClick="{{closeSheet}}" style="min-height:44px;padding:0 16px;border-radius:22px;background:linear-gradient(145deg,#2b2c30,#1c1d20);box-shadow:6px 8px 16px rgba(0,0,0,.55),-3px -3px 8px rgba(255,255,255,.04),inset 0 1px 0 rgba(255,255,255,.08);color:#f2f3f5;font-size:13px;font-weight:600;min-width:72px">Done</button>
+    </div>
+    <div aria-live="polite" style="min-height:0;font-size:12px;font-weight:600;color:#a3a7af">{{notice}}</div>
+    <div style="overflow-y:auto;display:flex;flex-direction:column;gap:10px;padding:4px 2px 10px">
+      <sc-if value="{{noPresets}}" hint-placeholder-val="{{ false }}"><div style="padding:28px 0;text-align:center"><div style="font-size:16px;font-weight:700">No presets yet</div><div style="margin-top:6px;font-size:13px;line-height:18px;color:#a3a7af">Save your current settings to get back to them in one tap.</div></div></sc-if>
+      <sc-for list="{{rows}}" as="p" hint-placeholder-count="3">
+        <div style="border-radius:18px;background:#232428;border:1px solid rgba(255,255,255,.08)">
+          <sc-if value="{{p.renaming}}" hint-placeholder-val="{{ false }}">
+            <div style="padding:10px;display:flex;flex-direction:column;gap:10px">
+              <input value="{{p.renameVal}}" onInput="{{p.onRenameInput}}" aria-label="Preset name" maxlength="28" style="width:100%;box-sizing:border-box;height:44px;border-radius:14px;border:0;background:#121315;box-shadow:inset 3px 4px 8px rgba(0,0,0,.7),0 1px 0 rgba(255,255,255,.06);padding:0 14px;color:#f2f3f5;font-size:15px;font-weight:600">
+              <div style="display:flex;gap:10px;justify-content:flex-end"><button class="soft pbtn" onClick="{{p.cancelRename}}" style="min-height:44px;padding:0 16px;border-radius:22px;background:linear-gradient(145deg,#2b2c30,#1c1d20);box-shadow:6px 8px 16px rgba(0,0,0,.55),-3px -3px 8px rgba(255,255,255,.04),inset 0 1px 0 rgba(255,255,255,.08);color:#f2f3f5;font-size:13px;font-weight:600;">Cancel</button><button class="soft pbtn" onClick="{{p.commitRename}}" style="min-height:44px;padding:0 20px;border-radius:22px;background:radial-gradient(circle at 40% 24%,#ff9d63,#ff6a1a 60%,#e4560b);box-shadow:0 8px 16px rgba(255,106,26,.3),inset 0 1px 1px rgba(255,255,255,.5);color:#1a0e06;font-size:13px;font-weight:700">Save</button></div>
+            </div>
+          </sc-if>
+          <sc-if value="{{p.normal}}" hint-placeholder-val="{{ true }}">
+            <div style="display:flex;align-items:center">
+              <button class="pbtn" onClick="{{p.load}}" aria-pressed="{{p.active}}" style="flex:1;min-width:0;min-height:60px;background:none;text-align:left;padding:8px 8px 8px 16px;display:flex;align-items:center;gap:10px;color:#f2f3f5">
+                <span style="flex:1;min-width:0;display:block"><span style="display:block;font-size:15px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{p.name}}</span><span style="display:block;margin-top:2px;font-size:12px;font-weight:500;color:#a3a7af">{{p.summary}}</span></span>
+                <sc-if value="{{p.active}}" hint-placeholder-val="{{ false }}"><span aria-label="Active preset" role="img" style="display:flex"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#ff6a1a" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span></sc-if>
+              </button>
+              <button class="soft pbtn" onClick="{{p.toggleMenu}}" aria-label="More options for {{p.name}}" aria-expanded="{{p.menuOpen}}" style="width:44px;height:44px;margin-right:8px;border-radius:50%;background:none;display:flex;align-items:center;justify-content:center;color:#f2f3f5"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg></button>
+            </div>
+          </sc-if>
+          <sc-if value="{{p.menuOpen}}" hint-placeholder-val="{{ false }}">
+            <div role="group" aria-label="Preset actions" style="display:flex;flex-wrap:wrap;gap:8px;padding:2px 12px 12px;border-top:1px solid rgba(255,255,255,.08);padding-top:10px">
+              <button class="soft pbtn" onClick="{{p.startRename}}" style="min-height:44px;padding:0 16px;border-radius:22px;background:linear-gradient(145deg,#2b2c30,#1c1d20);box-shadow:6px 8px 16px rgba(0,0,0,.55),-3px -3px 8px rgba(255,255,255,.04),inset 0 1px 0 rgba(255,255,255,.08);color:#f2f3f5;font-size:13px;font-weight:600;">Rename</button><button class="soft pbtn" onClick="{{p.update}}" style="min-height:44px;padding:0 16px;border-radius:22px;background:linear-gradient(145deg,#2b2c30,#1c1d20);box-shadow:6px 8px 16px rgba(0,0,0,.55),-3px -3px 8px rgba(255,255,255,.04),inset 0 1px 0 rgba(255,255,255,.08);color:#f2f3f5;font-size:13px;font-weight:600;">Update with current settings</button><button class="soft pbtn" onClick="{{p.remove}}" style="min-height:44px;padding:0 16px;border-radius:22px;background:linear-gradient(145deg,#2b2c30,#1c1d20);box-shadow:6px 8px 16px rgba(0,0,0,.55),-3px -3px 8px rgba(255,255,255,.04),inset 0 1px 0 rgba(255,255,255,.08);color:#f2f3f5;font-size:13px;font-weight:600;color:#ff8f86">Delete</button>
+            </div>
+          </sc-if>
+        </div>
+      </sc-for>
+    </div>
+    <div style="border-top:1px solid rgba(255,255,255,.08);padding-top:14px">
+      <sc-if value="{{saving}}" hint-placeholder-val="{{ false }}">
+        <div style="display:flex;flex-direction:column;gap:10px">
+          <label for="pname" style="font-size:11px;font-weight:700;letter-spacing:.2em;color:#a3a7af">NAME</label>
+          <input id="pname" value="{{saveName}}" onInput="{{onSaveInput}}" maxlength="28" style="width:100%;box-sizing:border-box;height:44px;border-radius:14px;border:0;background:#121315;box-shadow:inset 3px 4px 8px rgba(0,0,0,.7),0 1px 0 rgba(255,255,255,.06);padding:0 14px;color:#f2f3f5;font-size:15px;font-weight:600">
+          <div style="display:flex;gap:10px;justify-content:flex-end"><button class="soft pbtn" onClick="{{cancelSave}}" style="min-height:44px;padding:0 16px;border-radius:22px;background:linear-gradient(145deg,#2b2c30,#1c1d20);box-shadow:6px 8px 16px rgba(0,0,0,.55),-3px -3px 8px rgba(255,255,255,.04),inset 0 1px 0 rgba(255,255,255,.08);color:#f2f3f5;font-size:13px;font-weight:600;">Cancel</button><button class="soft pbtn" onClick="{{commitSave}}" style="min-height:44px;padding:0 20px;border-radius:22px;background:radial-gradient(circle at 40% 24%,#ff9d63,#ff6a1a 60%,#e4560b);box-shadow:0 8px 16px rgba(255,106,26,.3),inset 0 1px 1px rgba(255,255,255,.5);color:#1a0e06;font-size:13px;font-weight:700">Save</button></div>
+        </div>
+      </sc-if>
+      <sc-if value="{{notSaving}}" hint-placeholder-val="{{ true }}">
+        <button class="soft pbtn" onClick="{{startSave}}" style="width:100%;height:52px;border-radius:26px;background:linear-gradient(145deg,#2b2c30,#1c1d20);box-shadow:6px 8px 16px rgba(0,0,0,.55),-3px -3px 8px rgba(255,255,255,.04),inset 0 1px 0 rgba(255,255,255,.08);color:#f2f3f5;font-size:14px;font-weight:700">Save current settings</button>
+      </sc-if>
+    </div>
+  </div>
+  </sc-if>
+  <button class="pbtn" onClick="{{reset}}" style="position:absolute;left:20px;bottom:0;height:44px;padding:0 6px;background:none;font-size:10px;font-weight:600;letter-spacing:.08em;color:#a3a7af;opacity:.9" tabindex="-1" aria-label="Reset prototype">RESET DEMO</button>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = this.initial();
+    this.timer = null;
+    this.onKey = (e) => {
+      if (e.key !== 'Escape') return;
+      const s = this.state;
+      if (s.menuId || s.renameId || s.saving) this.setState({ menuId: null, renameId: null, saving: false });
+      else if (s.sheetOpen) this.setState({ sheetOpen: false });
+    };
+  }
+  initial() {
+    return {
+      bpm: 100, ts: '4/4', sound: 'Wood block', playing: false, beat: -1, taps: [],
+      presets: [
+        { id: 'p1', name: 'Warm-up', bpm: 80, ts: '4/4', sound: 'Classic' },
+        { id: 'p2', name: 'Scale speed trainer', bpm: 100, ts: '4/4', sound: 'Wood block' },
+        { id: 'p3', name: 'Waltz', bpm: 96, ts: '3/4', sound: 'Classic' },
+      ],
+      activeId: 'p2', sheetOpen: true, menuId: null, renameId: null, renameVal: '',
+      saving: false, saveName: '', saveEdited: false, notice: '',
+    };
+  }
+  componentDidMount() { document.addEventListener('keydown', this.onKey); }
+  componentWillUnmount() { this.stopTimer(); document.removeEventListener('keydown', this.onKey); }
+  stopTimer() { if (this.timer) { clearInterval(this.timer); this.timer = null; } }
+  beats() { return parseInt(this.state.ts, 10) || 4; }
+  startTimer() {
+    this.stopTimer();
+    this.timer = setInterval(() => this.setState((s) => ({ beat: (s.beat + 1) % (parseInt(s.ts, 10) || 4) })), 60000 / this.state.bpm);
+  }
+  setBpm(v) {
+    const bpm = Math.max(20, Math.min(300, Math.round(v)));
+    this.setState({ bpm }, () => { if (this.state.playing) this.startTimer(); });
+  }
+  marking(b) {
+    if (b < 40) return 'GRAVE'; if (b < 60) return 'LARGO'; if (b < 76) return 'ADAGIO';
+    if (b < 108) return 'ANDANTE'; if (b < 120) return 'MODERATO'; if (b < 156) return 'ALLEGRO';
+    if (b < 176) return 'VIVACE'; if (b < 200) return 'PRESTO'; return 'PRESTISSIMO';
+  }
+  defaultName() { return this.state.bpm + ' BPM \u00b7 ' + this.state.ts; }
+  renderVals() {
+    const { bpm, playing, beat, ts, presets, activeId, sheetOpen, menuId, renameId, saving } = this.state;
+    const n = parseInt(ts, 10) || 4;
+    const deg = ((bpm - 20) / 280) * 270 - 135;
+    const leds = Array.from({ length: n }, (_, i) => ({ on: playing && beat === i, off: !(playing && beat === i) }));
+    const dots = Array.from({ length: 31 }, (_, i) => { const a = -135 + i * 9; return { a, lit: a <= deg + 0.5, dim: a > deg + 0.5 }; });
+    const active = presets.find((p) => p.id === activeId);
+    const rows = presets.map((p) => ({
+      name: p.name,
+      summary: p.bpm + ' BPM \u00b7 ' + p.ts + ' \u00b7 ' + p.sound,
+      active: p.id === activeId,
+      menuOpen: menuId === p.id,
+      renaming: renameId === p.id,
+      normal: renameId !== p.id,
+      renameVal: this.state.renameVal,
+      onRenameInput: (e) => this.setState({ renameVal: e.target.value }),
+      load: () => this.setState({ bpm: p.bpm, ts: p.ts, sound: p.sound, activeId: p.id, menuId: null, notice: '' }, () => { if (this.state.playing) this.startTimer(); }),
+      toggleMenu: () => this.setState({ menuId: menuId === p.id ? null : p.id, notice: '' }),
+      startRename: () => this.setState({ renameId: p.id, renameVal: p.name, menuId: null }),
+      cancelRename: () => this.setState({ renameId: null }),
+      commitRename: () => {
+        const name = this.state.renameVal.trim();
+        if (!name) return;
+        this.setState({ presets: this.state.presets.map((q) => (q.id === p.id ? { ...q, name } : q)), renameId: null, notice: 'Renamed' });
+      },
+      update: () => this.setState({
+        presets: this.state.presets.map((q) => (q.id === p.id ? { ...q, bpm: this.state.bpm, ts: this.state.ts, sound: this.state.sound } : q)),
+        menuId: null, notice: p.name + ' updated with current settings',
+      }),
+      remove: () => {
+        const rest = this.state.presets.filter((q) => q.id !== p.id);
+        this.setState({ presets: rest, menuId: null, activeId: this.state.activeId === p.id ? null : this.state.activeId, notice: 'Deleted ' + p.name });
+      },
+    }));
+    return {
+      bpm, ts, tsLabel: ts.replace('/', ' over '), marking: this.marking(bpm), leds, dots, playing, idle: !playing, knobDeg: deg,
+      hasPresets: presets.length > 0, noPresets: presets.length === 0,
+      chipName: active ? active.name : 'Presets',
+      sheetOpen, rows, saving, notSaving: !saving, notice: this.state.notice,
+      saveName: this.state.saveEdited ? this.state.saveName : this.defaultName(),
+      onSaveInput: (e) => this.setState({ saveName: e.target.value, saveEdited: true }),
+      startSave: () => this.setState({ saving: true, saveEdited: false, menuId: null, renameId: null, notice: '' }),
+      cancelSave: () => this.setState({ saving: false }),
+      commitSave: () => {
+        const s = this.state;
+        const name = (s.saveEdited ? s.saveName : this.defaultName()).trim() || this.defaultName();
+        const id = 'p' + Date.now();
+        this.setState({ presets: s.presets.concat({ id, name, bpm: s.bpm, ts: s.ts, sound: s.sound }), activeId: id, saving: false, notice: 'Saved ' + name });
+      },
+      openSheet: () => this.setState({ sheetOpen: true, menuId: null, renameId: null, saving: false, notice: '' }),
+      closeSheet: () => this.setState({ sheetOpen: false, menuId: null, renameId: null, saving: false, notice: '' }),
+      reset: () => { this.stopTimer(); this.setState(this.initial()); },
+      startLabel: playing ? 'Stop' : 'Start',
+      capScale: playing ? 0.96 : 1,
+      capShadow: playing ? '0 0 34px 6px rgba(255,106,26,.5),0 2px 4px rgba(0,0,0,.5),inset 0 4px 10px rgba(140,40,0,.5)' : '0 14px 26px rgba(255,106,26,.35),0 4px 8px rgba(0,0,0,.5),inset 0 2px 2px rgba(255,255,255,.55),inset 0 -6px 10px rgba(160,50,0,.45)',
+      inc: () => this.setBpm(this.state.bpm + 1),
+      dec: () => this.setBpm(this.state.bpm - 1),
+      toggle: () => {
+        const p = !this.state.playing;
+        this.setState({ playing: p, beat: p ? 0 : -1 }, () => (p ? this.startTimer() : this.stopTimer()));
+      },
+      tap: () => {
+        const now = Date.now();
+        const taps = this.state.taps.filter((t) => now - t < 2000).concat(now).slice(-6);
+        this.setState({ taps });
+        if (taps.length >= 2) this.setBpm(60000 / ((taps[taps.length - 1] - taps[0]) / (taps.length - 1)));
+      },
+    };
+  }
+}
+
+</script>
+</body>
+</html>

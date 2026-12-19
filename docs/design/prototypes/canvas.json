@@ -88,6 +88,24 @@
    "title": "Speed trainer running, light (try it)",
    "is_interactive": true,
    "radius": 28
+  },
+  "PresetsDark.dc.html": {
+   "x": 0,
+   "y": 3500,
+   "w": 390,
+   "h": 844,
+   "title": "Presets, dark matte (try it)",
+   "is_interactive": true,
+   "radius": 28
+  },
+  "PresetsLight.dc.html": {
+   "x": 470,
+   "y": 3500,
+   "w": 390,
+   "h": 844,
+   "title": "Presets, warm light (try it)",
+   "is_interactive": true,
+   "radius": 28
   }
  },
  "order": [
@@ -99,7 +117,9 @@
   "MoreDark.dc.html",
   "MoreLight.dc.html",
   "SpeedTrainerDark.dc.html",
-  "SpeedTrainerLight.dc.html"
+  "SpeedTrainerLight.dc.html",
+  "PresetsDark.dc.html",
+  "PresetsLight.dc.html"
  ],
  "notes": {
   "t1": {
@@ -122,6 +142,13 @@
    "text": "Round 2: More screens and practice tools",
    "kind": "title1",
    "maxW": 1800
+  },
+  "t4": {
+   "x": 0,
+   "y": 3270,
+   "text": "Round 3: Presets",
+   "kind": "title1",
+   "maxW": 860
   }
  },
  "designSystems": []

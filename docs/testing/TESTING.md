@@ -120,6 +120,24 @@ Default state of everything here must be **off** so beginners are never affected
 | M20 | While polyrhythm is on, check time signature, subdivisions, accents, count-in, speed trainer | They are paused (the screen says so) and come back when polyrhythm is off. |
 | M21 | Polyrhythm with each of the four sounds | The second layer is audibly different from the first in every sound. |
 
+### Presets
+
+| ID | Check | Expected |
+|---|---|---|
+| P1 | Fresh install: look at the main screen | Top bar shows the quiet METRONOME wordmark. No preset chip, no extra button. |
+| P2 | More: the Presets section at the top | One row, "Save current settings as preset". Tap: name box is pre-filled (for example "100 BPM · 4/4"). Save. Two taps in total. |
+| P3 | After saving the first preset, close More | The wordmark is replaced by a chip with the preset's name. Time-signature chip and More button are unchanged. |
+| P4 | Change tempo after loading | Chip shows a small orange dot (changed). Open the list: "Settings changed since loading" under the active preset. |
+| P5 | Save three presets with different tempo, signature, sound, accents, subdivision, practice tools, polyrhythm | Each saves; the summary line under each name describes it correctly. |
+| P6 | Tap each preset in the list | Sheet closes; every setting changes to the saved one **except volume**. Chip shows its name. Loading while playing: tempo on the next click, no glitch, no stop. |
+| P7 | "..." menu: Rename, Update with current settings, Delete | Rename updates the chip; Update overwrites with current settings (dot disappears); Delete asks to confirm. Deleting the active preset clears the chip name; deleting the last one brings the wordmark back. |
+| P8 | Blank name, 100-character name, same name twice | Blank gets the suggested name; long names are cut at 40; duplicates get " 2", " 3". |
+| P9 | Save 50 presets | The 51st is refused with a clear message. |
+| P10 | Quit and relaunch | Presets and the active preset are still there. |
+| P11 | Light and dark mode on the chip and the list | Readable; matches the design prototypes `PresetsDark` and `PresetsLight`. |
+| P12 | VoiceOver on the chip and list rows | Chip reads "Preset: name. Opens your presets." Rows read name and summary; "..." says which preset it acts on. |
+| P13 | A beginner with no presets, task: "start at 80 BPM" | Never needs or sees presets. (The core flow must be unaffected.) |
+
 ---
 
 ## 5. Look, light and dark, accessibility

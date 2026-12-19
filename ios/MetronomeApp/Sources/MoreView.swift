@@ -7,12 +7,14 @@ struct MoreView: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.theme) private var theme
     @State private var advancedOpen = false
+    @State private var showPresetList = false
 
     var body: some View {
         VStack(spacing: 0) {
             header
             ScrollView {
                 VStack(alignment: .leading, spacing: 22) {
+                    presetsSection
                     rhythmSection
                     practiceSection
                     advancedSection
@@ -42,6 +44,39 @@ struct MoreView: View {
         }
         .padding(.horizontal, 20)
         .padding(.top, 14)
+    }
+
+    // MARK: Presets
+
+    private var presetsSection: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            SectionTitle("Presets")
+            Card {
+                SavePresetRow()
+                if !model.presets.presets.isEmpty {
+                    Divider2()
+                    Button { showPresetList = true } label: {
+                        HStack {
+                            RowLabel("Your presets")
+                            Spacer()
+                            Text("\(model.presets.presets.count)")
+                                .font(AppFont.body(15))
+                                .foregroundStyle(theme.label)
+                            Image(systemName: "chevron.right")
+                                .font(.system(size: 12, weight: .bold))
+                                .foregroundStyle(theme.label)
+                        }
+                        .frame(minHeight: 44)
+                        .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityHint("Opens your saved presets")
+                }
+            }
+        }
+        .sheet(isPresented: $showPresetList) {
+            PresetPickerView().environmentObject(model).themed()
+        }
     }
 
     // MARK: Rhythm
