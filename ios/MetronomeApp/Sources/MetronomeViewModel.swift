@@ -120,6 +120,20 @@ final class MetronomeViewModel: ObservableObject {
         settings.practice.silentBars = SilentBars(playBars: play ?? s.playBars, silentBars: silent ?? s.silentBars)
     }
 
+    // MARK: Polyrhythm
+
+    /// How many beat dots the main screen shows.
+    var dotCount: Int { settings.polyrhythm?.a ?? settings.beatsPerBar }
+
+    func setPolyrhythmEnabled(_ on: Bool) {
+        settings.polyrhythm = on ? (settings.polyrhythm ?? PolyrhythmSettings(a: 3, b: 4)) : nil
+    }
+
+    func updatePolyrhythm(a: Int? = nil, b: Int? = nil) {
+        guard let p = settings.polyrhythm else { return }
+        settings.polyrhythm = PolyrhythmSettings(a: a ?? p.a, b: b ?? p.b)
+    }
+
     func tap() {
         if let tempo = tapTempo.tap(at: ProcessInfo.processInfo.systemUptime) {
             settings.setBPM(tempo.bpm.rounded())

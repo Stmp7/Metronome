@@ -179,16 +179,30 @@ struct MoreView: View {
         VStack(alignment: .leading, spacing: 12) {
             Card {
                 DisclosureGroup(isExpanded: $advancedOpen) {
-                    HStack {
-                        Text("Polyrhythm")
-                            .font(AppFont.body(16, weight: .medium))
-                        Spacer()
-                        Text("Coming soon")
-                            .font(AppFont.body(13, weight: .regular))
-                            .foregroundStyle(theme.label)
+                    VStack(alignment: .leading, spacing: 12) {
+                        ToggleRow(title: "Polyrhythm",
+                                  subtitle: "Two beats against each other, like 3 against 4",
+                                  isOn: Binding(get: { model.settings.polyrhythm != nil },
+                                                set: { model.setPolyrhythmEnabled($0) }))
+                        if let p = model.settings.polyrhythm {
+                            StepperRow(
+                                title: "Low layer",
+                                value: "\(p.a)",
+                                canDecrease: p.a > 1, canIncrease: p.a < 16,
+                                onMinus: { model.updatePolyrhythm(a: p.a - 1) },
+                                onPlus: { model.updatePolyrhythm(a: p.a + 1) })
+                            StepperRow(
+                                title: "Against",
+                                value: "\(p.b)",
+                                canDecrease: p.b > 1, canIncrease: p.b < 16,
+                                onMinus: { model.updatePolyrhythm(b: p.b - 1) },
+                                onPlus: { model.updatePolyrhythm(b: p.b + 1) })
+                            Text("Plays \(p.a) against \(p.b). Time signature, subdivisions and practice tools are paused while this is on.")
+                                .font(AppFont.body(12, weight: .regular))
+                                .foregroundStyle(theme.label)
+                        }
                     }
                     .padding(.top, 12)
-                    .accessibilityElement(children: .combine)
                 } label: {
                     Text("ADVANCED")
                         .capsLabel(size: 11, tracking: 3)

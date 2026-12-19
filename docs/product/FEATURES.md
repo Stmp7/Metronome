@@ -49,7 +49,7 @@ Guardrails for every feature:
 | Feature | Notes |
 |---|---|
 | Per-beat accent pattern (accent, normal, mute for each beat) | Praised in Metronome EX. Engine done; UI to do |
-| Polyrhythm (3 against 4, etc.) | Pro Metronome's headline feature. Scheduler done and tested; not yet connected to the audio engine |
+| Polyrhythm (3 against 4, etc.) | Pro Metronome's headline feature. Engine, audio and a simple UI (More > Advanced) are wired; unverified on device |
 | Presets / setlists | Save tempo + signature + settings; switch between songs |
 | Practice log (time practiced, tempo reached) | Optional, local only |
 | Tempo ramp graph | Visual version of speed trainer |
@@ -67,7 +67,7 @@ Ads, accounts, popups, streaks or gamification, upsell screens, tracking.
 
 ## Engine status
 
-All Tier 1 and Tier 2 logic, per-beat accents and the polyrhythm scheduler are implemented in `MetronomeCore` and covered by 38 tests that run on Linux. `MetronomeAudio` (sounds, volume, `apply(settings)`) and the app wiring are written but not yet compiled; that needs Xcode.
+All Tier 1 and Tier 2 logic, per-beat accents and polyrhythm (including live switching between normal and polyrhythm mode) are implemented in `MetronomeCore` and covered by 73 tests that run on Linux. `MetronomeAudio` (sounds, volume, `apply(settings)`) and the app wiring are written but not yet compiled; that needs Xcode.
 
 ## Suggested build order
 

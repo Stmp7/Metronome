@@ -43,3 +43,16 @@ public struct PracticeSettings: Codable, Equatable, Sendable {
 
     public mutating func setCountInBars(_ n: Int) { countInBars = min(max(n, 0), 4) }
 }
+
+/// Two layers against each other, for example 3 against 4. Replaces the normal
+/// beat pattern while on; time signature, subdivisions, accents and practice
+/// tools are ignored until it is switched off.
+public struct PolyrhythmSettings: Codable, Equatable, Sendable {
+    public private(set) var a: Int
+    public private(set) var b: Int
+
+    public init(a: Int = 3, b: Int = 4) {
+        self.a = min(max(a, 1), 16)
+        self.b = min(max(b, 1), 16)
+    }
+}

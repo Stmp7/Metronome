@@ -113,6 +113,12 @@ Default state of everything here must be **off** so beginners are never affected
 | M13 | Turn every practice tool off | Back to a plain metronome. |
 | M14 | Change practice settings while playing | Takes effect at the next bar, not mid-bar. |
 | M15 | Quit and relaunch with practice tools on | They are still on and restored. |
+| M16 | More > Advanced > Polyrhythm on (3 against 4), Start | Two clearly different sounds: a lower layer of 3 pulses and a higher layer of 4 against it, restarting together every cycle. Count along: "1 2 3" against "1 2 3 4". Beat dots show 3. |
+| M17 | Try 2:3, 4:5, 5:7 and equal values (4:4) | Each sounds even and lines up on the shared downbeat. 4:4 sounds like two layers in unison. |
+| M18 | Turn polyrhythm on and off while playing | Switches without a gap, double click or crash. Normal beat returns with your settings. |
+| M19 | Change tempo while a polyrhythm plays | New tempo starts at the next cycle, no glitch. |
+| M20 | While polyrhythm is on, check time signature, subdivisions, accents, count-in, speed trainer | They are paused (the screen says so) and come back when polyrhythm is off. |
+| M21 | Polyrhythm with each of the four sounds | The second layer is audibly different from the first in every sound. |
 
 ---
 

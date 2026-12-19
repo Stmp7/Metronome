@@ -17,7 +17,7 @@ struct MainView: View {
             VStack(spacing: 0) {
                 topBar
                 Spacer(minLength: 8)
-                BeatDots(count: model.settings.beatsPerBar, active: model.activeBeat, isPlaying: model.isPlaying)
+                BeatDots(count: model.dotCount, active: model.activeBeat, isPlaying: model.isPlaying)
                     .frame(height: 20)
                 Spacer(minLength: 8)
                 tempoRow

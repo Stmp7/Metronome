@@ -7,6 +7,8 @@ struct ClickSounds {
     let accent: AVAudioPCMBuffer
     let beat: AVAudioPCMBuffer
     let subdivision: AVAudioPCMBuffer
+    /// The second layer of a polyrhythm: a clearly different pitch from the first.
+    let secondLayer: AVAudioPCMBuffer
 
     init(format: AVAudioFormat, sound: ClickSound) {
         switch sound {
@@ -14,23 +16,28 @@ struct ClickSounds {
             accent = Self.tone(format, freq: 1_760, decay: 200, gain: 0.9)
             beat = Self.tone(format, freq: 1_320, decay: 200, gain: 0.7)
             subdivision = Self.tone(format, freq: 990, decay: 200, gain: 0.4)
+            secondLayer = Self.tone(format, freq: 660, decay: 160, gain: 0.8)
         case .woodBlock:
             accent = Self.tone(format, freq: 1_000, decay: 90, gain: 0.95, overtone: 2.4)
             beat = Self.tone(format, freq: 780, decay: 90, gain: 0.75, overtone: 2.4)
             subdivision = Self.tone(format, freq: 640, decay: 90, gain: 0.45, overtone: 2.4)
+            secondLayer = Self.tone(format, freq: 480, decay: 80, gain: 0.85, overtone: 2.4)
         case .hiHat:
             accent = Self.noise(format, decay: 70, gain: 0.9)
             beat = Self.noise(format, decay: 90, gain: 0.65)
             subdivision = Self.noise(format, decay: 130, gain: 0.35)
+            secondLayer = Self.tone(format, freq: 300, decay: 60, gain: 0.9)
         case .cowbell:
             accent = Self.cowbell(format, base: 587, gain: 0.9)
             beat = Self.cowbell(format, base: 540, gain: 0.7)
             subdivision = Self.cowbell(format, base: 480, gain: 0.4)
+            secondLayer = Self.cowbell(format, base: 380, gain: 0.8)
         }
     }
 
-    func buffer(for kind: ClickKind) -> AVAudioPCMBuffer {
-        switch kind {
+    func buffer(for tick: Tick) -> AVAudioPCMBuffer {
+        if tick.layer == 1 { return secondLayer }
+        switch tick.kind {
         case .accent: return accent
         case .beat: return beat
         case .subdivision: return subdivision

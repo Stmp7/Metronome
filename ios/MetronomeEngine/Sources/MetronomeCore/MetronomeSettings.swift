@@ -12,6 +12,8 @@ public struct MetronomeSettings: Codable, Equatable, Sendable {
     public var practice: PracticeSettings
     public var sound: ClickSound
     public private(set) var volume: Double
+    /// When set, plays this polyrhythm instead of the normal beat pattern.
+    public var polyrhythm: PolyrhythmSettings?
 
     public static let `default` = MetronomeSettings()
 
@@ -23,7 +25,8 @@ public struct MetronomeSettings: Codable, Equatable, Sendable {
         accents: [BeatStrength] = [],
         practice: PracticeSettings = .off,
         sound: ClickSound = .classic,
-        volume: Double = 0.8
+        volume: Double = 0.8,
+        polyrhythm: PolyrhythmSettings? = nil
     ) {
         let beats = min(max(beatsPerBar, 1), 32)
         self.bpm = Tempo(bpm).bpm
@@ -34,6 +37,7 @@ public struct MetronomeSettings: Codable, Equatable, Sendable {
         self.practice = practice
         self.sound = sound
         self.volume = volume.isFinite ? min(max(volume, 0), 1) : 0.8
+        self.polyrhythm = polyrhythm
     }
 
     // Older saves lack the newer keys, so every key is optional when loading.
@@ -47,7 +51,8 @@ public struct MetronomeSettings: Codable, Equatable, Sendable {
             accents: try c.decodeIfPresent([BeatStrength].self, forKey: .accents) ?? [],
             practice: try c.decodeIfPresent(PracticeSettings.self, forKey: .practice) ?? .off,
             sound: try c.decodeIfPresent(ClickSound.self, forKey: .sound) ?? .classic,
-            volume: try c.decodeIfPresent(Double.self, forKey: .volume) ?? 0.8
+            volume: try c.decodeIfPresent(Double.self, forKey: .volume) ?? 0.8,
+            polyrhythm: try c.decodeIfPresent(PolyrhythmSettings.self, forKey: .polyrhythm)
         )
     }
 

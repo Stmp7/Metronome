@@ -27,6 +27,11 @@ public struct PolyrhythmScheduler: Sendable {
 
     public mutating func setTempo(_ new: Tempo) { pendingTempo = new }
 
+    /// Sample position of the next tick, without consuming it.
+    public var nextSamplePosition: Int64 {
+        queue.first?.samplePosition ?? (anchorSample + Int64((Double(cycleIndex) * cycleLength).rounded()))
+    }
+
     /// Consumes and returns every tick that starts before `horizon`, in time order.
     public mutating func ticks(before horizon: Int64) -> [Tick] {
         var result: [Tick] = []
