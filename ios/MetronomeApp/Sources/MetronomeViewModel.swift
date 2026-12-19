@@ -62,6 +62,64 @@ final class MetronomeViewModel: ObservableObject {
 
     func nudge(_ delta: Double) { settings.nudge(by: delta) }
 
+    /// Used by the knob. Ignores no-op writes so the engine is not re-applied needlessly.
+    func setBPM(_ value: Double) {
+        let v = value.rounded()
+        guard v != settings.bpm else { return }
+        settings.setBPM(v)
+    }
+
+    // MARK: Rhythm
+
+    func setBeatsPerBar(_ n: Int) { settings.setBeatsPerBar(n) }
+    func setSubdivision(_ s: Subdivision) { settings.subdivision = s }
+    func setSound(_ s: ClickSound) { settings.sound = s }
+    func setVolume(_ v: Double) { settings.setVolume(v) }
+
+    /// accent -> normal -> muted -> accent
+    func cycleStrength(beat: Int) {
+        let order: [BeatStrength] = [.accent, .normal, .muted]
+        let current = settings.effectiveAccents
+        guard beat >= 0, beat < current.count, let i = order.firstIndex(of: current[beat]) else { return }
+        settings.setStrength(order[KnobMath.nextStrengthIndex(i)], forBeat: beat)
+    }
+
+    // MARK: Practice
+
+    func setCountIn(_ bars: Int) { settings.practice.setCountInBars(bars) }
+
+    func setSpeedTrainerEnabled(_ on: Bool) {
+        if on {
+            guard settings.practice.speedTrainer == nil else { return }
+            let limit = min(settings.bpm + 30, Tempo.range.upperBound)
+            settings.practice.speedTrainer = SpeedTrainer(incrementBPM: 5, everyBars: 4, limitBPM: limit)
+        } else {
+            settings.practice.speedTrainer = nil
+        }
+    }
+
+    func updateSpeedTrainer(increment: Double? = nil, everyBars: Int? = nil, limit: Double? = nil) {
+        guard let t = settings.practice.speedTrainer else { return }
+        settings.practice.speedTrainer = SpeedTrainer(
+            incrementBPM: increment ?? t.incrementBPM,
+            everyBars: everyBars ?? t.everyBars,
+            limitBPM: limit ?? t.limitBPM)
+    }
+
+    func setSilentBarsEnabled(_ on: Bool) {
+        if on {
+            guard settings.practice.silentBars == nil else { return }
+            settings.practice.silentBars = SilentBars(playBars: 3, silentBars: 1)
+        } else {
+            settings.practice.silentBars = nil
+        }
+    }
+
+    func updateSilentBars(play: Int? = nil, silent: Int? = nil) {
+        guard let s = settings.practice.silentBars else { return }
+        settings.practice.silentBars = SilentBars(playBars: play ?? s.playBars, silentBars: silent ?? s.silentBars)
+    }
+
     func tap() {
         if let tempo = tapTempo.tap(at: ProcessInfo.processInfo.systemUptime) {
             settings.setBPM(tempo.bpm.rounded())

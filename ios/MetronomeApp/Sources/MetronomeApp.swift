@@ -6,9 +6,10 @@ struct MetronomeApp: App {
 
     var body: some Scene {
         WindowGroup {
+            // Follows the system light/dark appearance; `themed()` picks the matching palette.
             MainView()
                 .environmentObject(model)
-                .preferredColorScheme(.dark)
+                .themed()
         }
     }
 }

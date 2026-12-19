@@ -1,34 +1,51 @@
 import SwiftUI
 import MetronomeCore
 
-/// The main screen. One dominant action (Start/Stop), then tempo, then everything else.
+/// The main screen: pick a tempo, press start. Everything else lives under More.
 struct MainView: View {
     @EnvironmentObject var model: MetronomeViewModel
+    @Environment(\.theme) private var theme
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var showMore = false
     @State private var showTypeBPM = false
     @State private var typedBPM = ""
 
     var body: some View {
-        VStack(spacing: 0) {
-            topBar
-            Spacer(minLength: 8)
-            tempoDisplay
-            tempoControls
-            Spacer(minLength: 8)
-            BeatLights(count: model.settings.beatsPerBar, active: model.activeBeat)
-                .frame(height: 28)
-                .padding(.bottom, 24)
-            startButton
-            tapButton
-                .padding(.top, 16)
-                .padding(.bottom, 24)
+        GeometryReader { geo in
+            // Shrink the knob a little on short screens so nothing is cut off.
+            let scale = min(1, max(0.7, (geo.size.height - 330) / 400))
+            VStack(spacing: 0) {
+                topBar
+                Spacer(minLength: 8)
+                BeatDots(count: model.settings.beatsPerBar, active: model.activeBeat, isPlaying: model.isPlaying)
+                    .frame(height: 20)
+                Spacer(minLength: 8)
+                tempoRow
+                Spacer(minLength: 8)
+                KnobView(
+                    bpm: model.displayBPM,
+                    isPlaying: model.isPlaying,
+                    onBPMChange: { model.setBPM($0) },
+                    onNudge: { model.nudge($0) },
+                    onToggle: { model.toggle() })
+                    .scaleEffect(scale)
+                    .frame(width: KnobView.size.width * scale, height: KnobView.size.height * scale)
+                Spacer(minLength: 8)
+                tapPill
+            }
+            .padding(.horizontal, 20)
+            .padding(.top, 8)
+            .padding(.bottom, 24)
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
         }
-        .padding(.horizontal, 24)
-        .background(Color.black.ignoresSafeArea())
-        .sheet(isPresented: $showMore) { MoreView().environmentObject(model) }
+        .background(AppBackground())
+        .foregroundStyle(theme.text)
+        .sheet(isPresented: $showMore) {
+            MoreView().environmentObject(model).themed()
+        }
         .alert("Set tempo", isPresented: $showTypeBPM) {
             TextField("BPM", text: $typedBPM).keyboardType(.numberPad)
-            Button("Set") { if let v = Double(typedBPM) { model.settings.setBPM(v) } }
+            Button("Set") { if let v = Double(typedBPM) { model.setBPM(v) } }
             Button("Cancel", role: .cancel) {}
         } message: { Text("Enter a tempo from 20 to 300") }
         .alert("Audio problem", isPresented: Binding(
@@ -38,106 +55,124 @@ struct MainView: View {
         } message: { Text(model.errorMessage ?? "") }
     }
 
+    // MARK: Pieces
+
     private var topBar: some View {
         HStack {
-            Spacer()
             Button { showMore = true } label: {
-                Label("More", systemImage: "slider.horizontal.3")
-                    .labelStyle(.titleAndIcon)
-                    .font(.subheadline)
-                    .foregroundStyle(.secondary)
-                    .padding(10)
+                ZStack {
+                    SoftRaised(shape: Circle())
+                    Image(systemName: "slider.horizontal.3")
+                        .font(.system(size: 17, weight: .semibold))
+                        .foregroundStyle(theme.icon)
+                }
+                .frame(width: 44, height: 44)
             }
+            .buttonStyle(SoftPressStyle())
             .accessibilityLabel("More options")
-        }
-    }
 
-    private var tempoDisplay: some View {
-        VStack(spacing: 4) {
-            Button {
-                typedBPM = String(Int(model.settings.bpm))
-                showTypeBPM = true
-            } label: {
-                Text("\(Int(model.displayBPM))")
-                    .font(.system(size: 96, weight: .bold, design: .rounded))
-                    .monospacedDigit()
-                    .foregroundStyle(.white)
-                    .minimumScaleFactor(0.6)
+            Spacer()
+            Text("METRONOME")
+                .capsLabel(size: 11, tracking: 3.7)
+                .foregroundStyle(theme.label)
+                .accessibilityAddTraits(.isHeader)
+            Spacer()
+
+            Button { showMore = true } label: {
+                ZStack {
+                    SoftRaised(shape: Capsule())
+                    Text("\(model.settings.beatsPerBar)/\(model.settings.beatUnit)")
+                        .font(AppFont.body(14))
+                        .foregroundStyle(theme.text)
+                        .padding(.horizontal, 12)
+                }
+                .frame(minWidth: 44, minHeight: 44)
+                .fixedSize()
             }
-            .accessibilityLabel("Tempo \(Int(model.settings.bpm)) beats per minute. Double tap to type a value.")
-            Text("BPM · \(model.settings.marking.rawValue)")
-                .font(.headline)
-                .foregroundStyle(.secondary)
+            .buttonStyle(SoftPressStyle())
+            .accessibilityLabel("Time signature \(model.settings.beatsPerBar) over \(model.settings.beatUnit). Opens more options.")
         }
+        .frame(height: 48)
     }
 
-    private var tempoControls: some View {
-        VStack(spacing: 12) {
-            HStack(spacing: 16) {
-                StepButton(symbol: "minus", label: "Slower") { model.nudge(-1) }
-                Slider(
-                    value: Binding(get: { model.settings.bpm }, set: { model.settings.setBPM($0.rounded()) }),
-                    in: Tempo.range, step: 1
-                )
-                .tint(.orange)
-                .accessibilityLabel("Tempo")
-                StepButton(symbol: "plus", label: "Faster") { model.nudge(1) }
+    private var tempoRow: some View {
+        HStack {
+            RepeatButton(systemImage: "minus", accessibilityLabel: "Slower", size: 52) { model.nudge(-1) }
+            Spacer(minLength: 4)
+            VStack(spacing: 6) {
+                Button {
+                    typedBPM = String(Int(model.settings.bpm))
+                    showTypeBPM = true
+                } label: {
+                    Text("\(Int(model.displayBPM))")
+                        .font(AppFont.bpm(112))
+                        .monospacedDigit()
+                        .tracking(-3)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.5)
+                        .foregroundStyle(theme.text)
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel("Tempo \(Int(model.displayBPM)) beats per minute")
+                .accessibilityHint("Double tap to type a value")
+
+                Text("BPM · \(model.settings.marking.rawValue.uppercased())")
+                    .capsLabel(size: 11, tracking: 3.3)
+                    .foregroundStyle(theme.label)
+                    .accessibilityHidden(true)
             }
+            Spacer(minLength: 4)
+            RepeatButton(systemImage: "plus", accessibilityLabel: "Faster", size: 52) { model.nudge(1) }
         }
-        .padding(.top, 8)
     }
 
-    private var startButton: some View {
-        Button { model.toggle() } label: {
-            Image(systemName: model.isPlaying ? "stop.fill" : "play.fill")
-                .font(.system(size: 56, weight: .bold))
-                .foregroundStyle(.black)
-                .frame(width: 168, height: 168)
-                .background(Circle().fill(model.isPlaying ? Color.red : Color.orange))
-        }
-        .accessibilityLabel(model.isPlaying ? "Stop" : "Start")
-    }
-
-    private var tapButton: some View {
+    private var tapPill: some View {
         Button { model.tap() } label: {
-            Text("Tap tempo")
-                .font(.headline)
-                .foregroundStyle(.white)
-                .frame(maxWidth: .infinity, minHeight: 52)
-                .background(RoundedRectangle(cornerRadius: 14).fill(Color.white.opacity(0.12)))
+            ZStack {
+                SoftRaised(shape: Capsule())
+                Text("TAP TEMPO")
+                    .capsLabel(size: 12, tracking: 3.4)
+                    .foregroundStyle(theme.text)
+                    .padding(.horizontal, 34)
+            }
+            .frame(height: 52)
+            .fixedSize()
         }
+        .buttonStyle(SoftPressStyle())
+        .accessibilityLabel("Tap tempo")
         .accessibilityHint("Tap repeatedly in rhythm to set the tempo")
     }
 }
 
-private struct StepButton: View {
-    let symbol: String
-    let label: String
-    let action: () -> Void
-    var body: some View {
-        Button(action: action) {
-            Image(systemName: symbol)
-                .font(.title2.weight(.bold))
-                .foregroundStyle(.white)
-                .frame(width: 56, height: 56)
-                .background(Circle().fill(Color.white.opacity(0.12)))
-        }
-        .accessibilityLabel(label)
-    }
-}
-
-struct BeatLights: View {
+/// One dot per beat. The active beat glows orange.
+struct BeatDots: View {
+    @Environment(\.theme) private var theme
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     let count: Int
     let active: Int?
+    let isPlaying: Bool
 
     var body: some View {
-        HStack(spacing: 10) {
+        let big = count <= 8
+        HStack(spacing: big ? 16 : 8) {
             ForEach(0..<count, id: \.self) { i in
-                Circle()
-                    .fill(active == i ? (i == 0 ? Color.orange : Color.white) : Color.white.opacity(0.18))
-                    .frame(width: 18, height: 18)
+                let on = isPlaying && active == i
+                ZStack {
+                    if on {
+                        Circle()
+                            .fill(AppTheme.accent)
+                            .frame(width: big ? 12 : 9, height: big ? 12 : 9)
+                            .shadow(color: AppTheme.accent.opacity(0.55), radius: 6)
+                    } else {
+                        Circle()
+                            .fill(theme.dimDot)
+                            .frame(width: big ? 8 : 6, height: big ? 8 : 6)
+                    }
+                }
+                .frame(width: 14, height: 14)
             }
         }
+        .animation(reduceMotion ? nil : .easeOut(duration: 0.06), value: active)
         .accessibilityHidden(true)
     }
 }
